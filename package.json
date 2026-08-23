@@ -1,0 +1,33 @@
+{
+  "name": "timeless",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Timeless — know the car you buy. Deterministic 200k km repair intelligence. SolidStart + UnoCSS.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "node .output/server/index.js",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@solidjs/meta": "^0.29.4",
+    "@solidjs/router": "^1.0.0",
+    "@solidjs/start": "^2.0.3",
+    "better-sqlite3": "^13.0.3",
+    "solid-js": "^1.9.15"
+  },
+  "devDependencies": {
+    "@unocss/preset-wind4": "^66.8.1",
+    "@unocss/reset": "^66.8.1",
+    "@unocss/vite": "^66.8.1",
+    "nitro": "^3.0.260610-beta",
+    "typescript": "^5.6.0",
+    "unocss": "^66.8.1",
+    "vite": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
