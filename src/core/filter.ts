@@ -1,5 +1,6 @@
 import type { Car, FilterParams, CarFacets } from "./types";
 import { getAtomicProperties } from "./atomic";
+import { fuzzyMatch } from "./search";
 
 /**
  * Haversine distance in km between two lat/lng points.
@@ -84,22 +85,16 @@ export function filterCars(cars: Car[], f: FilterParams): Car[] {
     }
 
     if (query !== "") {
-      const haystack = (
-        c.make +
-        " " +
-        c.model +
-        " " +
-        (c.trim ?? "") +
-        " " +
-        (c.timeless_note ?? "") +
-        " " +
-        (c.body_type ?? "") +
-        " " +
-        atomic.engine +
-        " " +
-        (c.location_name ?? "")
-      ).toLowerCase();
-      if (!haystack.includes(query)) return false;
+      const haystack = [
+        c.make,
+        c.model,
+        c.trim ?? "",
+        c.timeless_note ?? "",
+        c.body_type ?? "",
+        atomic.engine,
+        c.location_name ?? "",
+      ].join(" ");
+      if (fuzzyMatch(query, haystack) === 0) return false;
     }
 
     if (makes.length && !makes.includes(c.make)) return false;

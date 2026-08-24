@@ -10,3 +10,11 @@ export * from "./sort";
 export * from "./similar";
 export * from "./deals";
 export * from "./format";
+export * from "./search";
+
+import type { Car } from "./types";
+
+/** Find a car by id. */
+export function findCar(cars: Car[], id: string): Car | undefined {
+  return cars.find((c) => c.id === id);
+}

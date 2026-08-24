@@ -1,0 +1,158 @@
+{
+  "_components-BRd7pxLw.js": {
+    "file": "_build/assets/components-BRd7pxLw.js",
+    "name": "components",
+    "imports": [
+      "_web-D8AaPdFK.js",
+      "_routing-zC5GQuW0.js"
+    ]
+  },
+  "_picks-CALv8cGS.js": {
+    "file": "_build/assets/picks-CALv8cGS.js",
+    "name": "picks",
+    "imports": [
+      "_web-D8AaPdFK.js",
+      "_server-Vw1TvRbu.js"
+    ]
+  },
+  "_routing-zC5GQuW0.js": {
+    "file": "_build/assets/routing-zC5GQuW0.js",
+    "name": "routing",
+    "imports": [
+      "_web-D8AaPdFK.js"
+    ]
+  },
+  "_server-Vw1TvRbu.js": {
+    "file": "_build/assets/server-Vw1TvRbu.js",
+    "name": "server",
+    "imports": [
+      "_shared-5rcBj3DP.js"
+    ]
+  },
+  "_shared-5rcBj3DP.js": {
+    "file": "_build/assets/shared-5rcBj3DP.js",
+    "name": "shared"
+  },
+  "_web-D8AaPdFK.js": {
+    "file": "_build/assets/web-D8AaPdFK.js",
+    "name": "web"
+  },
+  "src/entry-client.tsx": {
+    "file": "_build/assets/entry-client-Dyisfpjs.js",
+    "name": "entry-client",
+    "src": "src/entry-client.tsx",
+    "isEntry": true,
+    "imports": [
+      "_web-D8AaPdFK.js",
+      "_routing-zC5GQuW0.js",
+      "_shared-5rcBj3DP.js"
+    ],
+    "dynamicImports": [
+      "src/routes/faq.tsx?pick=default&pick=$css&lang.tsx",
+      "src/routes/index.tsx?pick=default&pick=$css&lang.tsx",
+      "src/routes/methodology.tsx?pick=default&pick=$css&lang.tsx",
+      "src/routes/privacy.tsx?pick=default&pick=$css&lang.tsx",
+      "src/routes/terms.tsx?pick=default&pick=$css&lang.tsx",
+      "src/routes/analytics/index.tsx?pick=default&pick=$css&lang.tsx",
+      "src/routes/cars/[id].tsx?pick=default&pick=$css&lang.tsx"
+    ],
+    "css": [
+      "_build/assets/entry-client-Ce_y_OXm.css"
+    ]
+  },
+  "src/routes/analytics/index.tsx?pick=default&pick=$css&lang.tsx": {
+    "file": "_build/assets/index-Sc-Jt3uN.js",
+    "name": "index",
+    "src": "src/routes/analytics/index.tsx?pick=default&pick=$css&lang.tsx",
+    "isEntry": true,
+    "imports": [
+      "_web-D8AaPdFK.js",
+      "_server-Vw1TvRbu.js"
+    ],
+    "css": [
+      "_build/assets/index-CO4MdNUb.css"
+    ]
+  },
+  "src/routes/cars/[id].tsx?pick=default&pick=$css&lang.tsx": {
+    "file": "_build/assets/_id_-BPZO4z0l.js",
+    "name": "_id_",
+    "src": "src/routes/cars/[id].tsx?pick=default&pick=$css&lang.tsx",
+    "isEntry": true,
+    "imports": [
+      "_web-D8AaPdFK.js",
+      "_routing-zC5GQuW0.js",
+      "_components-BRd7pxLw.js",
+      "_server-Vw1TvRbu.js",
+      "_picks-CALv8cGS.js"
+    ],
+    "css": [
+      "_build/assets/_id_-CFd9UC8r.css"
+    ]
+  },
+  "src/routes/faq.tsx?pick=default&pick=$css&lang.tsx": {
+    "file": "_build/assets/faq-DBV0C5ED.js",
+    "name": "faq",
+    "src": "src/routes/faq.tsx?pick=default&pick=$css&lang.tsx",
+    "isEntry": true,
+    "imports": [
+      "_web-D8AaPdFK.js",
+      "_components-BRd7pxLw.js"
+    ],
+    "css": [
+      "_build/assets/faq-DdKp3Eep.css"
+    ]
+  },
+  "src/routes/index.tsx?pick=default&pick=$css&lang.tsx": {
+    "file": "_build/assets/index-BV7d1BVh.js",
+    "name": "index",
+    "src": "src/routes/index.tsx?pick=default&pick=$css&lang.tsx",
+    "isEntry": true,
+    "imports": [
+      "_web-D8AaPdFK.js",
+      "_routing-zC5GQuW0.js",
+      "_components-BRd7pxLw.js",
+      "_server-Vw1TvRbu.js",
+      "_picks-CALv8cGS.js"
+    ],
+    "css": [
+      "_build/assets/index-DaWB3ULf.css"
+    ]
+  },
+  "src/routes/methodology.tsx?pick=default&pick=$css&lang.tsx": {
+    "file": "_build/assets/methodology-DTAWnyGM.js",
+    "name": "methodology",
+    "src": "src/routes/methodology.tsx?pick=default&pick=$css&lang.tsx",
+    "isEntry": true,
+    "imports": [
+      "_web-D8AaPdFK.js",
+      "_components-BRd7pxLw.js"
+    ],
+    "css": [
+      "_build/assets/methodology-DU5ESLAA.css"
+    ]
+  },
+  "src/routes/privacy.tsx?pick=default&pick=$css&lang.tsx": {
+    "file": "_build/assets/privacy-D3YuZEiP.js",
+    "name": "privacy",
+    "src": "src/routes/privacy.tsx?pick=default&pick=$css&lang.tsx",
+    "isEntry": true,
+    "imports": [
+      "_web-D8AaPdFK.js"
+    ],
+    "css": [
+      "_build/assets/privacy-BGP71rMh.css"
+    ]
+  },
+  "src/routes/terms.tsx?pick=default&pick=$css&lang.tsx": {
+    "file": "_build/assets/terms-B5sPFRTR.js",
+    "name": "terms",
+    "src": "src/routes/terms.tsx?pick=default&pick=$css&lang.tsx",
+    "isEntry": true,
+    "imports": [
+      "_web-D8AaPdFK.js"
+    ],
+    "css": [
+      "_build/assets/privacy-BGP71rMh.css"
+    ]
+  }
+}
