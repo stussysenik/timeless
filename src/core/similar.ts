@@ -1,6 +1,6 @@
-import type { Car, SimilarCar } from "./types";
 import { getAtomicProperties } from "./atomic";
 import { haversineKm } from "./filter";
+import type { Car, SimilarCar } from "./types";
 
 /**
  * Enhanced similarity scoring: connects vehicles through atomic properties,
@@ -24,8 +24,7 @@ export function similarCars(cars: Car[], id: string, limit: number = 4): Similar
     const fuelMatch = c.fuel === origin.fuel ? 0 : 10;
     const chainMatch = cAtomic.is_chain === originAtomic.is_chain ? 0 : 10;
 
-    const priceRatio =
-      origin.price_czk > 0 ? Math.abs(c.price_czk - origin.price_czk) / origin.price_czk : 1;
+    const priceRatio = origin.price_czk > 0 ? Math.abs(c.price_czk - origin.price_czk) / origin.price_czk : 1;
     const pricePenalty = Math.round(Math.min(50, priceRatio * 40));
 
     let distancePenalty = 0;
@@ -34,8 +33,9 @@ export function similarCars(cars: Car[], id: string, limit: number = 4): Similar
       distancePenalty = Math.round(Math.min(20, distKm / 10));
     }
 
-    const score =
-      Math.round(costDiff / 500 + longDiff * 1.2 + transMatch + fuelMatch + chainMatch + pricePenalty + distancePenalty);
+    const score = Math.round(
+      costDiff / 500 + longDiff * 1.2 + transMatch + fuelMatch + chainMatch + pricePenalty + distancePenalty,
+    );
     const matchPct = Math.max(50, Math.min(99, Math.round(100 - score / 2)));
 
     scored.push({

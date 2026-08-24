@@ -55,6 +55,7 @@ function isBoundary(ch: string): boolean {
   return ch === " " || ch === "-" || ch === "/" || ch === "(" || ch === ",";
 }
 
+import { getAtomicProperties } from "./atomic";
 /**
  * Fuzzy-filter cars over the same haystack the deterministic core uses
  * (make, model, trim, timeless note, body type, engine, location).
@@ -62,7 +63,6 @@ function isBoundary(ch: string): boolean {
  * unchanged (caller preserves order).
  */
 import type { Car } from "./types";
-import { getAtomicProperties } from "./atomic";
 
 export function fuzzyFilterCars(cars: Car[], query: string): Car[] {
   const q = query.trim();

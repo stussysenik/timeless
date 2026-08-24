@@ -14,7 +14,7 @@ export function CarThumb(props: Props) {
   return (
     <div class={`feed-row__thumb ${props.placeholderClass ?? ""}`}>
       {img ? (
-        <img src={img} alt={`${car.make} ${car.model}`} loading="lazy" />
+        <img alt={`${car.make} ${car.model}`} loading="lazy" src={img} />
       ) : (
         <div class="feed-row__thumb feed-row__thumb--placeholder">{initials(car.make, car.model)}</div>
       )}

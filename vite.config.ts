@@ -1,8 +1,8 @@
-import { defineConfig, searchForWorkspaceRoot } from "vite";
-import { nitro } from "nitro/vite";
 import { solidStart } from "@solidjs/start/config";
-import UnoCSS from "unocss/vite";
 import presetWind4 from "@unocss/preset-wind4";
+import { nitro } from "nitro/vite";
+import UnoCSS from "unocss/vite";
+import { defineConfig, searchForWorkspaceRoot } from "vite";
 
 export default defineConfig({
   plugins: [
@@ -19,12 +19,7 @@ export default defineConfig({
     fs: {
       // solid-start's dev SSR manifest loads collected CSS with `?inline`,
       // and Vite fs-checks those requests, denying UnoCSS's virtual ids
-      allow: [
-        searchForWorkspaceRoot(process.cwd()),
-        "/__uno.css",
-        "/__uno.css?inline",
-        "/@unocss",
-      ],
+      allow: [searchForWorkspaceRoot(process.cwd()), "/__uno.css", "/__uno.css?inline", "/@unocss"],
     },
   },
 });

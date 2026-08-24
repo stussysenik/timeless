@@ -9,7 +9,12 @@
     "build": "vite build",
     "start": "node .output/server/index.js",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "format": "biome check --write --no-errors-on-unmatched",
+    "format:check": "biome check --no-errors-on-unmatched",
+    "lint": "biome lint --no-errors-on-unmatched",
+    "e2e": "cypress run",
+    "e2e:open": "cypress open"
   },
   "dependencies": {
     "@ark-ui/solid": "^5.39.0",
@@ -20,11 +25,13 @@
     "solid-js": "^1.9.15"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.5.10",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.2.0",
     "@unocss/preset-wind4": "^66.8.1",
     "@unocss/reset": "^66.8.1",
     "@unocss/vite": "^66.8.1",
+    "cypress": "^14.5.4",
     "nitro": "^3.0.260610-beta",
     "typescript": "^5.6.0",
     "unocss": "^66.8.1",

@@ -1,11 +1,11 @@
 "use server";
 
+import type { AnalyticsData, Car } from "~/core/types";
 // Server-only data access. This module is marked "use server", so SolidStart
 // compiles every export into a server function (createServerReference) that
 // runs on the server (where better-sqlite3 / Node-only code is available) and
 // is callable from client components via createResource.
-import { getAnalyticsData, loadCars, feedFreshness, lastScrapeAt } from "./database";
-import type { Car, AnalyticsData } from "~/core/types";
+import { feedFreshness, getAnalyticsData, lastScrapeAt, loadCars } from "./database";
 
 export function fetchCars(): Promise<Car[]> {
   return Promise.resolve(loadCars());

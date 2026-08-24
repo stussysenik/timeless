@@ -1,7 +1,7 @@
-import { MetaProvider, Link } from "@solidjs/meta";
-import { Router, Route, RouteSectionProps } from "@solidjs/router";
+import { Link, MetaProvider } from "@solidjs/meta";
+import { Route, Router, type RouteSectionProps } from "@solidjs/router";
 import { FileRoutes } from "@solidjs/start/router";
-import { Show, createSignal, Suspense, onMount } from "solid-js";
+import { createSignal, onMount, Show, Suspense } from "solid-js";
 import "./styles/app.css";
 
 type Theme = "dark" | "light";
@@ -18,7 +18,7 @@ function SiteHeader() {
   return (
     <header class="site-header">
       <div class="container flex items-center justify-between gap-3">
-        <a href="/" class="site-logo">
+        <a class="site-logo" href="/">
           Timeless<span>.</span>
         </a>
         <nav class="site-nav">
@@ -28,8 +28,8 @@ function SiteHeader() {
           <a href="/faq">FAQ</a>
         </nav>
         <button
-          class="theme-toggle"
           aria-label="Toggle theme"
+          class="theme-toggle"
           onClick={() => {
             const root = document.documentElement;
             const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -41,20 +41,24 @@ function SiteHeader() {
         >
           <ThemeIcon />
         </button>
-        <button
-          class="btn-toggle"
-          aria-label="Toggle navigation"
-          onClick={() => setMenuOpen((v) => !v)}
-        >
+        <button aria-label="Toggle navigation" class="btn-toggle" onClick={() => setMenuOpen((v) => !v)}>
           ☰
         </button>
       </div>
       <Show when={menuOpen()}>
         <div class="container flex flex-col gap-2 pt-3 md:hidden">
-          <a href="/" onClick={() => setMenuOpen(false)}>Feed</a>
-          <a href="/analytics" onClick={() => setMenuOpen(false)}>Analytics</a>
-          <a href="/methodology" onClick={() => setMenuOpen(false)}>Methodology</a>
-          <a href="/faq" onClick={() => setMenuOpen(false)}>FAQ</a>
+          <a href="/" onClick={() => setMenuOpen(false)}>
+            Feed
+          </a>
+          <a href="/analytics" onClick={() => setMenuOpen(false)}>
+            Analytics
+          </a>
+          <a href="/methodology" onClick={() => setMenuOpen(false)}>
+            Methodology
+          </a>
+          <a href="/faq" onClick={() => setMenuOpen(false)}>
+            FAQ
+          </a>
         </div>
       </Show>
     </header>
@@ -63,7 +67,16 @@ function SiteHeader() {
 
 function ThemeIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <svg
+      fill="none"
+      height="16"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="2"
+      viewBox="0 0 24 24"
+      width="16"
+    >
       <circle cx="12" cy="12" r="4" />
       <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
     </svg>
@@ -95,7 +108,7 @@ function AppShell(props: RouteSectionProps) {
 
   return (
     <MetaProvider>
-      <Link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+      <Link href="/favicon.svg" rel="icon" type="image/svg+xml" />
       <SiteHeader />
       <main class="container">
         <Suspense>{props.children}</Suspense>

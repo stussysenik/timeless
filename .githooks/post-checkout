@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Post-checkout hook: context-aware reminders
+# After switching branches, show where you are and recent commits.
+
+set -euo pipefail
+
+PREV_HEAD="$1"
+NEW_HEAD="$2"
+BRANCH_SWITCH="$3"
+
+# Only run on branch switches (flag=1), not file checkouts
+if [[ "$BRANCH_SWITCH" != "1" ]]; then
+  exit 0
+fi
+
+BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null || echo "detached HEAD")
+echo ""
+echo "━━━ 🔀 Now on: $BRANCH ━━━"
+
+# Show recent commits on this branch
+echo ""
+git log --oneline -5 2>/dev/null || echo "  (no commits yet)"
+
+# If on main, remind about branching
+if [[ "$BRANCH" == "main" ]]; then
+  echo ""
+  echo "💡 You're on main. To start work:"
+  echo "   git checkout -b feature/<name>"
+  echo "   git checkout -b fix/<name>"
+fi
+
+exit 0

@@ -1,10 +1,10 @@
-import { For, Show, Suspense, createMemo, createResource, createSignal } from "solid-js";
 import { A, useParams, useSearchParams } from "@solidjs/router";
-import type { Car } from "~/core/types";
-import { fmt, scoreColor, marketBadge, nextUrgency, timeAgo } from "~/core/format";
-import { getAtomicProperties, getDealRating, projectToTarget, similarCars, findCar } from "~/core";
-import { fetchCars } from "~/data/server";
+import { createMemo, createResource, createSignal, For, Show, Suspense } from "solid-js";
 import { ScoreRing } from "~/components/ScoreRing";
+import { findCar, getAtomicProperties, getDealRating, projectToTarget, similarCars } from "~/core";
+import { fmt, marketBadge, nextUrgency, scoreColor, timeAgo } from "~/core/format";
+import type { Car } from "~/core/types";
+import { fetchCars } from "~/data/server";
 import { usePicks } from "~/store/picks";
 
 export default function CarDetail() {
@@ -44,7 +44,8 @@ export default function CarDetail() {
           const atomic = getAtomicProperties(c());
           const badge = marketBadge(c().market?.price_vs_market_pct ?? 0);
           const urgency = nextUrgency(c().mileage_km, c().common_failures);
-          const imgs: string[] = c().media.length > 0 ? c().media.map((m) => m.media_url) : c().image_url ? [c().image_url as string] : [];
+          const imgs: string[] =
+            c().media.length > 0 ? c().media.map((m) => m.media_url) : c().image_url ? [c().image_url as string] : [];
           const proj = projection();
           const tco = c().price_czk + (proj?.total_remaining_czk ?? 0);
 
@@ -59,11 +60,18 @@ export default function CarDetail() {
               </div>
 
               <div class="detail-hero surface mb-5 relative">
-                <div class="relative" style={{ "aspect-ratio": "16/9", "background": "var(--surface-2)" }}>
+                <div class="relative" style={{ "aspect-ratio": "16/9", background: "var(--surface-2)" }}>
                   {imgs.length > 0 ? (
-                    <img src={imgs[activeImg()]} alt={`${c().make} ${c().model}`} style={{ width: "100%", height: "100%", "object-fit": "cover" }} />
+                    <img
+                      alt={`${c().make} ${c().model}`}
+                      src={imgs[activeImg()]}
+                      style={{ width: "100%", height: "100%", "object-fit": "cover" }}
+                    />
                   ) : (
-                    <div class="w-full h-full flex items-center justify-center text-3xl font-semibold text-[var(--text-tertiary)]">{c().make[0]}{c().model[0]}</div>
+                    <div class="w-full h-full flex items-center justify-center text-3xl font-semibold text-[var(--text-tertiary)]">
+                      {c().make[0]}
+                      {c().model[0]}
+                    </div>
                   )}
                   <span class="detail-hero__rank-badge">♥ {c().longevity_score}</span>
                 </div>
@@ -76,7 +84,7 @@ export default function CarDetail() {
                           classList={{ "detail-media__thumb--active": activeImg() === i() }}
                           onClick={() => setActiveImg(i())}
                         >
-                          <img src={src} alt="" />
+                          <img alt="" src={src} />
                         </button>
                       )}
                     </For>
@@ -97,7 +105,11 @@ export default function CarDetail() {
                     <div class="flex gap-1 mt-3 flex-wrap items-center">
                       <span class={`tag ${deal.badge_class}`}>{deal.label}</span>
                       <span class={`badge ${badge.cls}`}>{badge.label}</span>
-                      {urgency && <span class={`tag ${urgency.cls}`}>Next: {urgency.part} @ {fmt(urgency.trigger_km)}</span>}
+                      {urgency && (
+                        <span class={`tag ${urgency.cls}`}>
+                          Next: {urgency.part} @ {fmt(urgency.trigger_km)}
+                        </span>
+                      )}
                       {c().timeless && <span class="tag tag--timeless">★ TIMELESS</span>}
                       {c().freshness_status === "fresh" && <span class="tag tag--success">● fresh</span>}
                     </div>
@@ -106,7 +118,11 @@ export default function CarDetail() {
 
                   <div class="detail-stats">
                     <Stat label="Price" value={`${fmt(c().price_czk)} Kč`} />
-                    <Stat label="Longevity" value={`${c().longevity_score}/100`} color={scoreColor(c().longevity_score)} />
+                    <Stat
+                      color={scoreColor(c().longevity_score)}
+                      label="Longevity"
+                      value={`${c().longevity_score}/100`}
+                    />
                     <Stat label="Repair/yr" value={`${fmt(c().avg_annual_repair_czk)} Kč`} />
                     <Stat label="TCO to 200k" value={`${fmt(tco)} Kč`} />
                     <Stat label="Market avg" value={c().market ? `${fmt(c().market!.avg_price_czk)} Kč` : "—"} />
@@ -118,16 +134,34 @@ export default function CarDetail() {
                       <div class="deal-action-card">
                         <div class="deal-action-card__title mb-2">Source</div>
                         <p class="text-sm text-[var(--text-secondary)]">{c().source_name ?? "Curated listing"}</p>
-                        <p class="font-mono text-xs text-[var(--text-tertiary)] mt-1">Seen {timeAgo(c().last_seen_at)}</p>
-                        {c().source_url != null && <a class="btn-source mt-3" href={c().source_url as string} target="_blank" rel="noreferrer">Open source ↗</a>}
+                        <p class="font-mono text-xs text-[var(--text-tertiary)] mt-1">
+                          Seen {timeAgo(c().last_seen_at)}
+                        </p>
+                        {c().source_url != null && (
+                          <a class="btn-source mt-3" href={c().source_url as string} rel="noreferrer" target="_blank">
+                            Open source ↗
+                          </a>
+                        )}
                       </div>
                       <div class="deal-action-card deal-action-card--leverage">
                         <div class="deal-action-card__title mb-2">Buyer leverage</div>
                         <ul class="leverage-list text-xs">
-                          <li>· {c().market ? `${Math.abs(c().market!.price_vs_market_pct)}% ${c().market!.price_vs_market_pct < 0 ? "below" : "above"} market` : "Market data unavailable"}</li>
-                          <li>· {atomic.timing} · {atomic.induction}</li>
-                          <li>· DIY accessibility {atomic.diy_score}/10 · simplicity {atomic.simplicity_score}/10</li>
-                          <li>· {c().common_failures.length} common failure{c().common_failures.length === 1 ? "" : "s"} documented</li>
+                          <li>
+                            ·{" "}
+                            {c().market
+                              ? `${Math.abs(c().market!.price_vs_market_pct)}% ${c().market!.price_vs_market_pct < 0 ? "below" : "above"} market`
+                              : "Market data unavailable"}
+                          </li>
+                          <li>
+                            · {atomic.timing} · {atomic.induction}
+                          </li>
+                          <li>
+                            · DIY accessibility {atomic.diy_score}/10 · simplicity {atomic.simplicity_score}/10
+                          </li>
+                          <li>
+                            · {c().common_failures.length} common failure{c().common_failures.length === 1 ? "" : "s"}{" "}
+                            documented
+                          </li>
                         </ul>
                         <button class="btn-apply mt-3" onClick={() => toggle(c().id)}>
                           {has(c().id) ? "★ Saved" : "☆ Save pick"}
@@ -156,7 +190,13 @@ export default function CarDetail() {
                     <h3 class="chapter__title">Cost projection to 200,000 km</h3>
                     <div class="flex gap-2 items-center mt-3 mb-3">
                       <label class="text-xs font-mono text-[var(--text-secondary)]">Annual km</label>
-                      <input class="annual-km-input" type="number" value={annualKm()} step={1000} onInput={(e) => setAnnualKm(Number(e.currentTarget.value) || 15000)} />
+                      <input
+                        class="annual-km-input"
+                        onInput={(e) => setAnnualKm(Number(e.currentTarget.value) || 15000)}
+                        step={1000}
+                        type="number"
+                        value={annualKm()}
+                      />
                       <span class="font-mono text-xs text-[var(--text-tertiary)]">
                         {proj ? `${fmt(proj.total_remaining_czk)} Kč remaining · ${proj.years_to_target} yrs` : ""}
                       </span>
@@ -165,10 +205,17 @@ export default function CarDetail() {
                       <div class="timeline">
                         <For each={proj.by_year}>
                           {(yr) => {
-                            const cls = yr.year_total_czk > 30000 ? "timeline__item--danger" : yr.year_total_czk > 15000 ? "timeline__item--warning" : "timeline__item--success";
+                            const cls =
+                              yr.year_total_czk > 30000
+                                ? "timeline__item--danger"
+                                : yr.year_total_czk > 15000
+                                  ? "timeline__item--warning"
+                                  : "timeline__item--success";
                             return (
                               <div class={`timeline__item ${cls}`}>
-                                <div class="timeline__year">Year {yr.year} · {fmt(yr.year_total_czk)} Kč</div>
+                                <div class="timeline__year">
+                                  Year {yr.year} · {fmt(yr.year_total_czk)} Kč
+                                </div>
                                 <ul class="timeline__list">
                                   <For each={yr.items}>
                                     {(it) => (
@@ -213,7 +260,9 @@ export default function CarDetail() {
                             <td class="font-mono text-sm">{fmt(f.trigger_km)} km</td>
                             <td class="font-mono text-sm">{fmt(f.cost_czk)} Kč</td>
                             <td class="font-mono text-sm">{f.labor_hours ?? "—"} h</td>
-                            <td><span class="tag tag--sm tag--neutral">{f.difficulty ?? "shop"}</span></td>
+                            <td>
+                              <span class="tag tag--sm tag--neutral">{f.difficulty ?? "shop"}</span>
+                            </td>
                             <td class="font-mono text-xs">{f.cost_trend ?? "—"}</td>
                           </tr>
                         )}
@@ -230,17 +279,36 @@ export default function CarDetail() {
                     {(s) => {
                       const sDeal = getDealRating(s.car);
                       return (
-                        <A href={`/cars/${s.car.id}`} class="feed-card">
+                        <A class="feed-card" href={`/cars/${s.car.id}`}>
                           <div class="feed-card__image" style={{ "aspect-ratio": "16/10" }}>
-                            {s.car.image_url ? <img src={s.car.image_url} alt="" loading="lazy" /> : <div class="feed-card__img-placeholder">{s.car.make[0]}{s.car.model[0]}</div>}
-                            <span class="feed-card__score-ring" style={{ position: "absolute", top: "var(--space-2)", right: "var(--space-2)" }}><ScoreRing score={s.car.longevity_score} size="sm" /></span>
+                            {s.car.image_url ? (
+                              <img alt="" loading="lazy" src={s.car.image_url} />
+                            ) : (
+                              <div class="feed-card__img-placeholder">
+                                {s.car.make[0]}
+                                {s.car.model[0]}
+                              </div>
+                            )}
+                            <span
+                              class="feed-card__score-ring"
+                              style={{ position: "absolute", top: "var(--space-2)", right: "var(--space-2)" }}
+                            >
+                              <ScoreRing score={s.car.longevity_score} size="sm" />
+                            </span>
                           </div>
                           <div class="feed-card__body">
-                            <div class="similar-card__title">{s.car.make} {s.car.model}</div>
-                            <div class="feed-card__meta">{s.car.year} · {fmt(s.car.mileage_km)} km · {s.match_pct}% match</div>
+                            <div class="similar-card__title">
+                              {s.car.make} {s.car.model}
+                            </div>
+                            <div class="feed-card__meta">
+                              {s.car.year} · {fmt(s.car.mileage_km)} km · {s.match_pct}% match
+                            </div>
                             <div class="feed-card__tags mt-1">
                               <span class={`tag ${sDeal.badge_class}`}>{sDeal.label}</span>
-                              <span class="tag tag--sm tag--neutral">{s.price_diff > 0 ? "+" : ""}{fmt(s.price_diff)}</span>
+                              <span class="tag tag--sm tag--neutral">
+                                {s.price_diff > 0 ? "+" : ""}
+                                {fmt(s.price_diff)}
+                              </span>
                             </div>
                           </div>
                         </A>
@@ -254,14 +322,18 @@ export default function CarDetail() {
                 <h3 class="chapter__title mb-3">Keep browsing</h3>
                 <div class="browse-jump-grid">
                   {related().prev && (
-                    <A href={`/cars/${related().prev!.id}`} class="btn-browse-nav">
+                    <A class="btn-browse-nav" href={`/cars/${related().prev!.id}`}>
                       <span class="btn-browse-nav__arrow">←</span>
-                      <span class="btn-browse-nav__label">{related().prev!.make} {related().prev!.model}</span>
+                      <span class="btn-browse-nav__label">
+                        {related().prev!.make} {related().prev!.model}
+                      </span>
                     </A>
                   )}
                   {related().next && (
-                    <A href={`/cars/${related().next!.id}`} class="btn-browse-nav">
-                      <span class="btn-browse-nav__label">{related().next!.make} {related().next!.model}</span>
+                    <A class="btn-browse-nav" href={`/cars/${related().next!.id}`}>
+                      <span class="btn-browse-nav__label">
+                        {related().next!.make} {related().next!.model}
+                      </span>
                       <span class="btn-browse-nav__arrow">→</span>
                     </A>
                   )}
@@ -279,7 +351,9 @@ function Stat(props: { label: string; value: string; color?: string }) {
   return (
     <div class="detail-stat">
       <div class="detail-stat__label">{props.label}</div>
-      <div class="detail-stat__value" style={props.color ? { color: props.color } : undefined}>{props.value}</div>
+      <div class="detail-stat__value" style={props.color ? { color: props.color } : undefined}>
+        {props.value}
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
-import { For, Show, createEffect, createMemo, createSignal, onMount, type Accessor } from "solid-js";
 import { useNavigate } from "@solidjs/router";
+import { type Accessor, createEffect, createMemo, createSignal, For, onMount, Show } from "solid-js";
 
 export interface CommandAction {
   id: string;
@@ -84,23 +84,28 @@ export function CommandBar(props: {
 
   return (
     <div class="command-bar">
-      <div class="command-bar__search surface surface--callout" classList={{ "command-bar__search--active": focused() }}>
-        <span class="command-bar__icon" aria-hidden="true">⌘</span>
+      <div
+        class="command-bar__search surface surface--callout"
+        classList={{ "command-bar__search--active": focused() }}
+      >
+        <span aria-hidden="true" class="command-bar__icon">
+          ⌘
+        </span>
         <input
-          ref={inputRef}
+          aria-label="Command bar — press ⌘K to focus"
           class="command-bar__input"
-          placeholder="Search cars, engines, presets…"
-          value={props.query()}
-          onInput={(e) => {
-            props.onQuery(e.currentTarget.value);
-            setOpen(true);
-          }}
+          onBlur={() => setFocused(false)}
           onFocus={() => {
             setFocused(true);
             setOpen(true);
           }}
-          onBlur={() => setFocused(false)}
-          aria-label="Command bar — press ⌘K to focus"
+          onInput={(e) => {
+            props.onQuery(e.currentTarget.value);
+            setOpen(true);
+          }}
+          placeholder="Search cars, engines, presets…"
+          ref={setRef}
+          value={props.query()}
         />
         <span class="command-bar__kbd">{focused() ? "esc" : "⌘K"}</span>
       </div>
@@ -119,7 +124,11 @@ export function CommandBar(props: {
                 <span class="command-bar__item-icon">{action.icon}</span>
                 <span class="command-bar__item-label">{action.label}</span>
                 <span class="command-bar__item-meta">
-                  {action.hint ? <kbd class="command-bar__kbd">{action.hint}</kbd> : <kbd class="command-bar__kbd">⌘{i()}</kbd>}
+                  {action.hint ? (
+                    <kbd class="command-bar__kbd">{action.hint}</kbd>
+                  ) : (
+                    <kbd class="command-bar__kbd">⌘{i()}</kbd>
+                  )}
                 </span>
               </button>
             )}

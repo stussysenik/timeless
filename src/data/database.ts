@@ -1,8 +1,8 @@
-import Database from "better-sqlite3";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import type { Car, RepairItem, MarketStat, ListingMedia } from "../core/types";
+import { fileURLToPath } from "node:url";
+import Database from "better-sqlite3";
+import type { Car, ListingMedia, MarketStat, RepairItem } from "../core/types";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -100,7 +100,11 @@ function getDb(): Database.Database {
 // ── Inventory metadata migration (mirrors Database.php) ──
 
 function sourceKey(name: string | null): string {
-  const key = (name ?? "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-") || "unknown";
+  const key =
+    (name ?? "")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-") || "unknown";
   return key.replace(/^-+|-+$/g, "");
 }
 
@@ -130,8 +134,7 @@ function migrateInventoryMetadata(db: Database.Database): void {
       const name = car.source_name || "Unknown source";
       const key = sourceKey(name);
       const isUnknown = name.toLowerCase() === "unknown source";
-      const mode =
-        name.toLowerCase().includes("curated") || isUnknown ? "manual" : "open";
+      const mode = name.toLowerCase().includes("curated") || isUnknown ? "manual" : "open";
       sourceStmt.run(key, name, mode, "[]", isUnknown ? 0 : 1, now);
       const observed = car.scraped_at || now;
       observationStmt.run(car.id, key, observed, observed, "available");
@@ -274,7 +277,7 @@ function crc32(str: string): number {
       crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
     }
   }
-  return (~crc) >>> 0;
+  return ~crc >>> 0;
 }
 
 // ── Freshness helpers (mirrors Inventory.php) ──
@@ -348,8 +351,7 @@ export function loadCars(): Car[] {
     car.source_enabled = Boolean(obs?.source_enabled);
     car.freshness_status = freshnessStatus(observedAt);
     car.availability = (obs?.availability as Car["availability"]) ?? "unknown";
-    car.available_now =
-      car.availability === "available" && car.freshness_status === "fresh" && car.source_enabled;
+    car.available_now = car.availability === "available" && car.freshness_status === "fresh" && car.source_enabled;
     car.last_seen_at = observedAt;
 
     // Media
@@ -367,7 +369,7 @@ export function loadCars(): Car[] {
     car.image_count = car.media.length;
     const advertMedia = car.media.filter((m) => m.provenance === "advert" && m.status !== "blocked");
     car.has_advert_image = advertMedia.length > 0;
-    car.image_provenance = car.has_advert_image ? "advert" : car.media[0]?.provenance ?? null;
+    car.image_provenance = car.has_advert_image ? "advert" : (car.media[0]?.provenance ?? null);
 
     // Repair items
     const repairRows = db
@@ -473,16 +475,16 @@ export function getAnalyticsData() {
   const db = getDb();
   const totalCars = (db.prepare("SELECT COUNT(*) AS c FROM cars").get() as { c: number }).c;
   const avgPrice = (db.prepare("SELECT ROUND(AVG(price_czk)) AS v FROM cars").get() as { v: number }).v;
-  const avgLongevity = (
-    db.prepare("SELECT ROUND(AVG(longevity_score)) AS v FROM cars").get() as { v: number }
-  ).v;
+  const avgLongevity = (db.prepare("SELECT ROUND(AVG(longevity_score)) AS v FROM cars").get() as { v: number }).v;
   const totalMakes = (db.prepare("SELECT COUNT(DISTINCT make) AS c FROM cars").get() as { c: number }).c;
   const lastScrape = lastScrapeAt();
   const newestListing = (db.prepare("SELECT MAX(scraped_at) AS m FROM cars").get() as { m: string | null }).m;
   const oldestListing = (db.prepare("SELECT MIN(scraped_at) AS m FROM cars").get() as { m: string | null }).m;
 
   const priceByMake = db
-    .prepare("SELECT make, ROUND(AVG(price_czk)) as avg_price, COUNT(*) as count FROM cars GROUP BY make ORDER BY avg_price DESC")
+    .prepare(
+      "SELECT make, ROUND(AVG(price_czk)) as avg_price, COUNT(*) as count FROM cars GROUP BY make ORDER BY avg_price DESC",
+    )
     .all() as Array<{ make: string; avg_price: number; count: number }>;
 
   const commonRepairs = db
@@ -506,7 +508,15 @@ export function getAnalyticsData() {
               ROUND(longevity_score / (price_czk / 100000.0), 2) as value_score
        FROM cars WHERE price_czk > 0 ORDER BY value_score DESC LIMIT 10`,
     )
-    .all() as Array<{ id: string; make: string; model: string; year: number; price_czk: number; longevity_score: number; value_score: number }>;
+    .all() as Array<{
+    id: string;
+    make: string;
+    model: string;
+    year: number;
+    price_czk: number;
+    longevity_score: number;
+    value_score: number;
+  }>;
 
   return {
     overview: {

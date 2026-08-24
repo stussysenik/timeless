@@ -1,19 +1,11 @@
 // Feed logic: pure transformations over the loaded car array.
 // Filtering, sorting, and preset application all delegate to the deterministic core.
-import { createMemo, type Accessor } from "solid-js";
+import { type Accessor, createMemo } from "solid-js";
+import { dealScore, filterCars, sortCars } from "~/core";
 import type { Car, FilterParams } from "~/core/types";
-import { filterCars, sortCars, dealScore } from "~/core";
 import { usePicks } from "~/store/picks";
 
-export type SortKey =
-  | "deal"
-  | "longevity"
-  | "price"
-  | "value"
-  | "mileage"
-  | "year"
-  | "repair"
-  | "newest";
+export type SortKey = "deal" | "longevity" | "price" | "value" | "mileage" | "year" | "repair" | "newest";
 
 export type ViewMode = "list" | "gallery" | "reader";
 

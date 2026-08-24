@@ -6,11 +6,7 @@ import type { Car, CostProjection, ProjectionItem } from "./types";
  * total remaining cost to 200k. Deterministic: a pure function of
  * (car, annual_km, target_km). Port of PHP project_to_target().
  */
-export function projectToTarget(
-  car: Car,
-  annualKm: number = 15000,
-  targetKm: number = 200000,
-): CostProjection {
+export function projectToTarget(car: Car, annualKm: number = 15000, targetKm: number = 200000): CostProjection {
   const current = car.mileage_km;
   const schedule: ProjectionItem[] = [];
   let total = 0;
@@ -56,7 +52,7 @@ export function projectToTarget(
     target_km: targetKm,
     current_km: current,
     km_remaining: Math.max(0, targetKm - current),
-    years_to_target: Math.round(Math.max(0, targetKm - current) / annualKm * 10) / 10,
+    years_to_target: Math.round((Math.max(0, targetKm - current) / annualKm) * 10) / 10,
     total_remaining_czk: total,
     schedule,
     by_year: byYear,

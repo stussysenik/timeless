@@ -1,5 +1,5 @@
-import type { Car } from "./types";
 import { getAtomicProperties } from "./atomic";
+import type { Car } from "./types";
 
 /**
  * Deal score: lower = better deal. Combines price-vs-market,

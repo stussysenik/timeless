@@ -1,24 +1,17 @@
-import type { Car, FilterParams, CarFacets } from "./types";
 import { getAtomicProperties } from "./atomic";
 import { fuzzyMatch } from "./search";
+import type { Car, CarFacets, FilterParams } from "./types";
 
 /**
  * Haversine distance in km between two lat/lng points.
  */
-export function haversineKm(
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number,
-): number {
+export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLon = ((lon2 - lon1) * Math.PI) / 180;
   const a =
     Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) ** 2;
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
@@ -115,9 +108,7 @@ export function carFacets(cars: Car[]): CarFacets {
   const makes = Array.from(new Set(cars.map((c) => c.make))).sort();
   const transmissions = Array.from(new Set(cars.map((c) => c.transmission)));
   const fuels = Array.from(new Set(cars.map((c) => c.fuel)));
-  const bodyTypes = Array.from(
-    new Set(cars.map((c) => c.body_type).filter((b): b is string => !!b)),
-  );
+  const bodyTypes = Array.from(new Set(cars.map((c) => c.body_type).filter((b): b is string => !!b)));
 
   return {
     makes,

@@ -1,5 +1,5 @@
-import type { Car, DealRating } from "./types";
 import { getAtomicProperties } from "./atomic";
+import type { Car, DealRating } from "./types";
 
 /**
  * Deal rating / snipe assessment. Port of PHP get_deal_rating().

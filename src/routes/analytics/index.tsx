@@ -1,4 +1,4 @@
-import { For, Show, Suspense, createMemo, createResource } from "solid-js";
+import { createMemo, createResource, For, Show, Suspense } from "solid-js";
 import { fmt, scoreColor } from "~/core/format";
 import { fetchAnalytics } from "~/data/server";
 
@@ -16,7 +16,10 @@ export default function Analytics() {
             <>
               <section class="hero">
                 <h1>Market analytics</h1>
-                <p class="lead">Aggregated intelligence across the tracked inventory — prices, longevity, and the failures that actually cost money.</p>
+                <p class="lead">
+                  Aggregated intelligence across the tracked inventory — prices, longevity, and the failures that
+                  actually cost money.
+                </p>
               </section>
 
               <section class="chapter">
@@ -36,9 +39,14 @@ export default function Analytics() {
                   <For each={d().price_by_make}>
                     {(p) => (
                       <div class="bar-row">
-                        <span class="bar-row__label">{p.make} <span class="text-[var(--text-tertiary)]">({p.count})</span></span>
+                        <span class="bar-row__label">
+                          {p.make} <span class="text-[var(--text-tertiary)]">({p.count})</span>
+                        </span>
                         <div class="bar-row__track">
-                          <div class="bar-row__fill bar-row__fill--gradient" style={{ width: `${(p.avg_price / maxPrice()) * 100}%` }} />
+                          <div
+                            class="bar-row__fill bar-row__fill--gradient"
+                            style={{ width: `${(p.avg_price / maxPrice()) * 100}%` }}
+                          />
                         </div>
                         <span class="bar-row__value">{fmt(p.avg_price)}</span>
                       </div>
@@ -56,9 +64,17 @@ export default function Analytics() {
                         <div class="bar-row">
                           <span class="bar-row__label">{l.make}</span>
                           <div class="bar-row__track">
-                            <div class="bar-row__fill" style={{ width: `${(l.avg_longevity / maxLong()) * 100}%`, background: scoreColor(l.avg_longevity) }} />
+                            <div
+                              class="bar-row__fill"
+                              style={{
+                                width: `${(l.avg_longevity / maxLong()) * 100}%`,
+                                background: scoreColor(l.avg_longevity),
+                              }}
+                            />
                           </div>
-                          <span class="bar-row__value" style={{ color: scoreColor(l.avg_longevity) }}>{l.avg_longevity}</span>
+                          <span class="bar-row__value" style={{ color: scoreColor(l.avg_longevity) }}>
+                            {l.avg_longevity}
+                          </span>
                         </div>
                       )}
                     </For>
@@ -71,9 +87,14 @@ export default function Analytics() {
                     <For each={d().common_repairs}>
                       {(r) => (
                         <div class="bar-row">
-                          <span class="bar-row__label" style={{ "font-size": "11px" }}>{r.part}</span>
+                          <span class="bar-row__label" style={{ "font-size": "11px" }}>
+                            {r.part}
+                          </span>
                           <div class="bar-row__track">
-                            <div class="bar-row__fill" style={{ width: `${(r.frequency / maxRepair()) * 100}%`, background: "var(--warning)" }} />
+                            <div
+                              class="bar-row__fill"
+                              style={{ width: `${(r.frequency / maxRepair()) * 100}%`, background: "var(--warning)" }}
+                            />
                           </div>
                           <span class="bar-row__value">{r.frequency}×</span>
                         </div>
@@ -85,21 +106,36 @@ export default function Analytics() {
 
               <section class="chapter">
                 <h2 class="chapter__title">Best value</h2>
-                <p class="text-sm text-[var(--text-secondary)] mb-3">Highest longevity per Kč spent — the cars that give you the most life for your money.</p>
+                <p class="text-sm text-[var(--text-secondary)] mb-3">
+                  Highest longevity per Kč spent — the cars that give you the most life for your money.
+                </p>
                 <div class="db-table-container">
                   <table class="db-table">
                     <thead>
-                      <tr><th>#</th><th>Car</th><th>Year</th><th>Price</th><th>Longevity</th><th>Value score</th></tr>
+                      <tr>
+                        <th>#</th>
+                        <th>Car</th>
+                        <th>Year</th>
+                        <th>Price</th>
+                        <th>Longevity</th>
+                        <th>Value score</th>
+                      </tr>
                     </thead>
                     <tbody>
                       <For each={d().best_value}>
                         {(b, i) => (
                           <tr class="db-table__row">
-                            <td><span class="item-rank-num">{i() + 1}</span></td>
-                            <td>{b.make} {b.model}</td>
+                            <td>
+                              <span class="item-rank-num">{i() + 1}</span>
+                            </td>
+                            <td>
+                              {b.make} {b.model}
+                            </td>
                             <td class="font-mono text-sm">{b.year}</td>
                             <td class="font-mono text-sm">{fmt(b.price_czk)}</td>
-                            <td class="font-mono text-sm" style={{ color: scoreColor(b.longevity_score) }}>{b.longevity_score}</td>
+                            <td class="font-mono text-sm" style={{ color: scoreColor(b.longevity_score) }}>
+                              {b.longevity_score}
+                            </td>
                             <td class="font-mono text-sm font-medium">{b.value_score}</td>
                           </tr>
                         )}

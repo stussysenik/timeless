@@ -1,4 +1,4 @@
-import type { Car, AtomicProperties } from "./types";
+import type { AtomicProperties, Car } from "./types";
 
 /**
  * Extract / derive atomic powertrain and engineering properties for a vehicle.
@@ -63,8 +63,7 @@ export function getAtomicProperties(car: Car): AtomicProperties {
   const timing = isChain ? "Lifetime Timing Chain" : "Belt-Driven (Service Interval)";
 
   // Induction System
-  const isHybrid =
-    trim.includes("hybrid") || trim.includes("300h") || note.includes("hybrid");
+  const isHybrid = trim.includes("hybrid") || trim.includes("300h") || note.includes("hybrid");
   const isTurbo =
     trim.includes("turbo") ||
     trim.includes("tsi") ||
@@ -77,11 +76,7 @@ export function getAtomicProperties(car: Car): AtomicProperties {
     trim.includes("n54") ||
     fuel === "diesel";
 
-  const induction = isHybrid
-    ? "Atkinson Hybrid + eCVT"
-    : isTurbo
-      ? "Exhaust Turbocharged"
-      : "Naturally Aspirated (NA)";
+  const induction = isHybrid ? "Atkinson Hybrid + eCVT" : isTurbo ? "Exhaust Turbocharged" : "Naturally Aspirated (NA)";
 
   // Drivetrain Spec
   const isAwd =
@@ -103,11 +98,7 @@ export function getAtomicProperties(car: Car): AtomicProperties {
   const carTransLower = car.transmission.toLowerCase();
   if (isHybrid) {
     trans = "eCVT Planetary Split";
-  } else if (
-    carTransLower.includes("dsg") ||
-    trim.includes("s tronic") ||
-    trim.includes("dsg")
-  ) {
+  } else if (carTransLower.includes("dsg") || trim.includes("s tronic") || trim.includes("dsg")) {
     trans = "Dual-Clutch (DSG/DCT)";
   } else if (carTransLower.includes("manual")) {
     trans = "Manual Transmission";
