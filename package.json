@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ark-ui/solid": "^5.39.0",
     "@solidjs/meta": "^0.29.4",
     "@solidjs/router": "^1.0.0",
     "@solidjs/start": "^2.0.3",
@@ -19,6 +20,8 @@
     "solid-js": "^1.9.15"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.2.0",
     "@unocss/preset-wind4": "^66.8.1",
     "@unocss/reset": "^66.8.1",
     "@unocss/vite": "^66.8.1",
