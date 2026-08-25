@@ -7,10 +7,9 @@ export type ViewMode = "grid" | "magazine";
 function load(): ViewMode {
   if (typeof window === "undefined") return "grid";
   try {
-    if (localStorage.getItem(STORAGE_KEY) === "magazine") return "magazine";
-  } catch {
-    /* privacy-mode / SSR */
-  }
+    const val = localStorage.getItem(STORAGE_KEY);
+    if (val === "magazine" || val === "grid") return val;
+  } catch {}
   return "grid";
 }
 
@@ -18,19 +17,12 @@ function persist(mode: ViewMode) {
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(STORAGE_KEY, mode);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
-const [mode, setMode] = createSignal<ViewMode>("grid");
+const [mode, setMode] = createSignal<ViewMode>(load());
 
 export function useViewMode() {
-  if (typeof window !== "undefined") {
-    const saved = load();
-    if (saved !== mode()) setMode(saved);
-  }
-
   const set = (next: ViewMode) => {
     setMode(next);
     persist(next);

@@ -4,14 +4,15 @@ import { createFeed, PRESETS, type SortKey } from "~/components/feed";
 import { ListingCard } from "~/components/ListingCard";
 import { MagazineView } from "~/components/MagazineView";
 import { Pagination } from "~/components/Pagination";
-import type { FilterParams } from "~/core/types";
+import type { FilterParams, Car } from "~/core/types";
+import carsCatalog from "~/data/cars.json";
 import { fetchCars } from "~/data/server";
 import { useGarage } from "~/store/garage";
 import { useLocation } from "~/store/location";
 import { useViewMode } from "~/store/view";
 
 export default function Home() {
-  const [cars] = createResource(fetchCars);
+  const [cars] = createResource(fetchCars, { initialValue: carsCatalog as unknown as Car[] });
 
   const [query, setQuery] = createSignal("");
   const [preset, setPreset] = createSignal("");

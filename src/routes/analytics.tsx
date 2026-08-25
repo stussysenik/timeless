@@ -1,9 +1,88 @@
 import { createMemo, createResource, For, Show, Suspense } from "solid-js";
 import { fmt, scoreColor } from "~/core/format";
+import type { AnalyticsData, Car } from "~/core/types";
+import carsCatalog from "~/data/cars.json";
 import { fetchAnalytics } from "~/data/server";
 
+function deriveAnalyticsFromCatalog(): AnalyticsData {
+  const cars = carsCatalog as unknown as Car[];
+  const totalCars = cars.length;
+  const avgPrice = Math.round(cars.reduce((sum, c) => sum + c.price_czk, 0) / (totalCars || 1));
+  const avgLongevity = Math.round(cars.reduce((sum, c) => sum + c.longevity_score, 0) / (totalCars || 1));
+  const makesSet = new Set(cars.map((c) => c.make));
+
+  const makeGroups: Record<string, { total: number; count: number }> = {};
+  const makeLong: Record<string, { total: number; count: number; totalPrice: number }> = {};
+  for (const c of cars) {
+    if (!makeGroups[c.make]) makeGroups[c.make] = { total: 0, count: 0 };
+    makeGroups[c.make].total += c.price_czk;
+    makeGroups[c.make].count += 1;
+
+    if (!makeLong[c.make]) makeLong[c.make] = { total: 0, count: 0, totalPrice: 0 };
+    makeLong[c.make].total += c.longevity_score;
+    makeLong[c.make].totalPrice += c.price_czk;
+    makeLong[c.make].count += 1;
+  }
+
+  const priceByMake = Object.entries(makeGroups)
+    .map(([make, g]) => ({ make, avg_price: Math.round(g.total / g.count), count: g.count }))
+    .sort((a, b) => b.avg_price - a.avg_price);
+
+  const longevityByMake = Object.entries(makeLong)
+    .map(([make, g]) => ({
+      make,
+      avg_longevity: Math.round(g.total / g.count),
+      avg_price: Math.round(g.totalPrice / g.count),
+      count: g.count,
+    }))
+    .sort((a, b) => b.avg_longevity - a.avg_longevity);
+
+  const repairMap: Record<string, { count: number; totalCost: number }> = {};
+  for (const c of cars) {
+    for (const f of c.common_failures) {
+      if (!repairMap[f.part]) repairMap[f.part] = { count: 0, totalCost: 0 };
+      repairMap[f.part].count += 1;
+      repairMap[f.part].totalCost += f.est_cost_czk;
+    }
+  }
+  const commonRepairs = Object.entries(repairMap)
+    .map(([part, r]) => ({ part, frequency: r.count, avg_cost: Math.round(r.totalCost / r.count) }))
+    .sort((a, b) => b.frequency - a.frequency)
+    .slice(0, 10);
+
+  const bestValue = cars
+    .filter((c) => c.price_czk > 0)
+    .map((c) => ({
+      id: c.id,
+      make: c.make,
+      model: c.model,
+      year: c.year,
+      price_czk: c.price_czk,
+      longevity_score: c.longevity_score,
+      value_score: Math.round((c.longevity_score / (c.price_czk / 100000.0)) * 100) / 100,
+    }))
+    .sort((a, b) => b.value_score - a.value_score)
+    .slice(0, 10);
+
+  return {
+    overview: {
+      total_cars: totalCars,
+      avg_price_czk: avgPrice,
+      avg_longevity: avgLongevity,
+      total_makes: makesSet.size,
+      last_scrape_at: new Date().toISOString(),
+      newest_listing_at: null,
+      oldest_listing_at: null,
+    },
+    price_by_make: priceByMake,
+    common_repairs: commonRepairs,
+    longevity_by_make: longevityByMake,
+    best_value: bestValue,
+  };
+}
+
 export default function Analytics() {
-  const [data] = createResource(fetchAnalytics);
+  const [data] = createResource(fetchAnalytics, { initialValue: deriveAnalyticsFromCatalog() });
 
   return (
     <Suspense fallback={<div class="empty-state">Loading analytics…</div>}>

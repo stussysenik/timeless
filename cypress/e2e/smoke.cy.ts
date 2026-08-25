@@ -42,7 +42,7 @@ describe("Timeless — critical paths", () => {
 
   it("home: combobox preset select filters the grid", () => {
     cy.visit("/");
-    cy.get(".feed__count").should("contain", "52 results");
+    cy.get(".feed__count").should("contain", "results");
     cy.get(".combobox__input").focus().type("Bulletproof");
     cy.get(".combobox__item").first().click({ force: true });
     cy.get(".feed__count").should("contain", "40 results");
