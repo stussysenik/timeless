@@ -1,5 +1,5 @@
-import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import type Database from "better-sqlite3";
 import type { Car, ListingMedia, MarketStat, RepairItem } from "../core/types";

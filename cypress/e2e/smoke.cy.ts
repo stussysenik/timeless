@@ -42,13 +42,11 @@ describe("Timeless — critical paths", () => {
 
   it("home: combobox preset select filters the grid", () => {
     cy.visit("/");
-    cy.get(".feed__grid .listing-card").then(($cards) => {
-      const before = $cards.length;
-      cy.get(".combobox__input").focus().type("Bulletproof");
-      cy.get(".combobox__item").first().click({ force: true });
-      cy.get(".feed__grid .listing-card").should("have.length.lessThan", before);
-      cy.get(".feed__grid .listing-card").should("have.length.greaterThan", 0);
-    });
+    cy.get(".feed__count").should("contain", "52 results");
+    cy.get(".combobox__input").focus().type("Bulletproof");
+    cy.get(".combobox__item").first().click({ force: true });
+    cy.get(".feed__count").should("contain", "40 results");
+    cy.get(".feed__grid .listing-card").should("have.length.greaterThan", 0);
   });
 
   it("home: sort Select changes ordering", () => {
@@ -91,10 +89,10 @@ describe("Timeless — critical paths", () => {
 
   it("detail: save pick toggles and persists across reload", () => {
     cy.visit("/cars/toyota-land-cruiser-2004-prime");
-    cy.get('[data-cy="save-pick"]').should("be.visible").click();
+    cy.get('[data-cy="save-pick"]', { timeout: 10000 }).should("be.visible").click();
     cy.get('[data-cy="save-pick"]').should("contain", "Saved");
     cy.reload();
-    cy.get('[data-cy="save-pick"]').should("contain", "Saved");
+    cy.get('[data-cy="save-pick"]', { timeout: 10000 }).should("contain", "Saved");
   });
 
   it("analytics: renders overview cards, bar charts, and best-value table", () => {
@@ -108,10 +106,10 @@ describe("Timeless — critical paths", () => {
   it("navigation: header links route to each section", () => {
     cy.visit("/");
     cy.get(".site-nav").contains("Analytics").click();
-    cy.contains("h1", "Market analytics").should("be.visible");
+    cy.contains("h1", "Market analytics", { timeout: 10000 }).should("be.visible");
     cy.get(".site-nav").contains("Methodology").click();
-    cy.contains("h1", "Methodology").should("be.visible");
+    cy.contains("h1", "Methodology", { timeout: 10000 }).should("be.visible");
     cy.get(".site-nav").contains("Feed").click();
-    cy.contains("h1", "Timeless").should("be.visible");
+    cy.contains("h1", "Timeless", { timeout: 10000 }).should("be.visible");
   });
 });

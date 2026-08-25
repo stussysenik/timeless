@@ -20,7 +20,9 @@ export function MagazineView(props: Props) {
 
   return (
     <section aria-label="Magazine view" class="magazine">
-      <Show when={topCar()}>{(top) => <Cover car={top()} />}</Show>
+      <Show when={topCar()}>
+        <Cover car={topCar()!} />
+      </Show>
 
       <div class="magazine__grid">
         <For each={restCars()}>{(car, i) => <EditorialCard car={car} rank={i() + 2} />}</For>

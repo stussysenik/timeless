@@ -35,12 +35,6 @@ export default defineConfig({
       presets: [presetWind4()],
     }),
     solidStart(),
-    nitro({
-      preset: "nitro-prerender",
-      prerender: {
-        routes: prerenderRoutes,
-      },
-    }),
   ],
   server: {
     fs: {

@@ -58,11 +58,18 @@ if (typeof window !== "undefined") {
 }
 
 export function useGarage() {
+  if (typeof window !== "undefined") {
+    const saved = load();
+    if (JSON.stringify(saved) !== JSON.stringify(garage())) {
+      setGarage(saved);
+    }
+  }
+
   const entries = createMemo(() => Object.values(garage()));
 
   const count = createMemo(() => entries().length);
 
-  const has = (id: string) => !!garage()[id];
+  const has = (id: string) => Boolean(garage()[id]);
 
   const add = (id: string, status: GarageStatus = "wanted") => {
     setGarage((prev) => {

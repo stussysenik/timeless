@@ -7,6 +7,14 @@
       "_server-7p5gp8ni.js"
     ]
   },
+  "___vite-browser-external-C9P1oeGf.js": {
+    "file": "_build/assets/__vite-browser-external-C9P1oeGf.js",
+    "name": "__vite-browser-external"
+  },
+  "_cars-BgmunzU4.js": {
+    "file": "_build/assets/cars-BgmunzU4.js",
+    "name": "cars"
+  },
   "_components-BsZpZUIV.js": {
     "file": "_build/assets/components-BsZpZUIV.js",
     "name": "components",
@@ -30,16 +38,12 @@
     "file": "_build/assets/filter-CxjVQ1Iu.js",
     "name": "filter"
   },
-  "_garage-BwMhEIWG.js": {
-    "file": "_build/assets/garage-BwMhEIWG.js",
+  "_garage-DQbDfqDS.js": {
+    "file": "_build/assets/garage-DQbDfqDS.js",
     "name": "garage",
     "imports": [
       "_web-CrSTe0ot.js"
     ]
-  },
-  "_lib-gByy9YpT.js": {
-    "file": "_build/assets/lib-gByy9YpT.js",
-    "name": "lib"
   },
   "_routing-CfEF8x_5.js": {
     "file": "_build/assets/routing-CfEF8x_5.js",
@@ -59,11 +63,11 @@
     "file": "_build/assets/shared-5rcBj3DP.js",
     "name": "shared"
   },
-  "_shops-CMk3ku8L.js": {
-    "file": "_build/assets/shops-CMk3ku8L.js",
+  "_shops-DgtaPXVt.js": {
+    "file": "_build/assets/shops-DgtaPXVt.js",
     "name": "shops",
     "imports": [
-      "_lib-gByy9YpT.js"
+      "___vite-browser-external-C9P1oeGf.js"
     ]
   },
   "_sort-CBENWIhW.js": {
@@ -78,7 +82,7 @@
     "name": "web"
   },
   "src/entry-client.tsx": {
-    "file": "_build/assets/entry-client-CbP5pDiB.js",
+    "file": "_build/assets/entry-client-CsfEIwVs.js",
     "name": "entry-client",
     "src": "src/entry-client.tsx",
     "isEntry": true,
@@ -102,11 +106,11 @@
       "src/routes/api/shops/photo.ts?pick=GET&pick=default&pick=$css&lang.ts"
     ],
     "css": [
-      "_build/assets/entry-client-DTCvGVQR.css"
+      "_build/assets/entry-client-sRp8F5WM.css"
     ]
   },
   "src/routes/activity.tsx?pick=default&pick=$css&lang.tsx": {
-    "file": "_build/assets/activity-ClffY-Cz.js",
+    "file": "_build/assets/activity-tzUUzgsN.js",
     "name": "activity",
     "src": "src/routes/activity.tsx?pick=default&pick=$css&lang.tsx",
     "isEntry": true,
@@ -114,7 +118,8 @@
       "_web-CrSTe0ot.js",
       "_server-7p5gp8ni.js",
       "_core-BK1d-RPn.js",
-      "_garage-BwMhEIWG.js"
+      "_cars-BgmunzU4.js",
+      "_garage-DQbDfqDS.js"
     ]
   },
   "src/routes/analytics/index.tsx?pick=default&pick=$css&lang.tsx": {
@@ -131,38 +136,38 @@
     ]
   },
   "src/routes/api/cars/index.ts?pick=GET&pick=default&pick=$css&lang.ts": {
-    "file": "_build/assets/index-o06WV8Au.js",
+    "file": "_build/assets/index-Fw875HGm.js",
     "name": "index",
     "src": "src/routes/api/cars/index.ts?pick=GET&pick=default&pick=$css&lang.ts",
     "isEntry": true,
     "imports": [
-      "_lib-gByy9YpT.js",
+      "___vite-browser-external-C9P1oeGf.js",
       "_filter-CxjVQ1Iu.js",
       "_sort-CBENWIhW.js"
     ]
   },
   "src/routes/api/shops/index.ts?pick=GET&pick=default&pick=$css&lang.ts": {
-    "file": "_build/assets/index-C7xjvI7R.js",
+    "file": "_build/assets/index--Xmy2jH4.js",
     "name": "index",
     "src": "src/routes/api/shops/index.ts?pick=GET&pick=default&pick=$css&lang.ts",
     "isEntry": true,
     "imports": [
-      "_lib-gByy9YpT.js",
-      "_shops-CMk3ku8L.js"
+      "___vite-browser-external-C9P1oeGf.js",
+      "_shops-DgtaPXVt.js"
     ]
   },
   "src/routes/api/shops/photo.ts?pick=GET&pick=default&pick=$css&lang.ts": {
-    "file": "_build/assets/photo-3DBzHClR.js",
+    "file": "_build/assets/photo-hJN0uzD2.js",
     "name": "photo",
     "src": "src/routes/api/shops/photo.ts?pick=GET&pick=default&pick=$css&lang.ts",
     "isEntry": true,
     "imports": [
-      "_lib-gByy9YpT.js",
-      "_shops-CMk3ku8L.js"
+      "___vite-browser-external-C9P1oeGf.js",
+      "_shops-DgtaPXVt.js"
     ]
   },
   "src/routes/cars/[id].tsx?pick=default&pick=$css&lang.tsx": {
-    "file": "_build/assets/_id_-WetDX34u.js",
+    "file": "_build/assets/_id_-Bs0JD4Y0.js",
     "name": "_id_",
     "src": "src/routes/cars/[id].tsx?pick=default&pick=$css&lang.tsx",
     "isEntry": true,
@@ -174,7 +179,7 @@
       "_deals-DhKwr1MX.js",
       "_server-7p5gp8ni.js",
       "_core-BK1d-RPn.js",
-      "_garage-BwMhEIWG.js",
+      "_garage-DQbDfqDS.js",
       "_ScoreRing-DFxffp_E.js"
     ],
     "css": [
@@ -195,7 +200,7 @@
     ]
   },
   "src/routes/garage.tsx?pick=default&pick=$css&lang.tsx": {
-    "file": "_build/assets/garage-C-05sMJA.js",
+    "file": "_build/assets/garage-Cu62OxJF.js",
     "name": "garage",
     "src": "src/routes/garage.tsx?pick=default&pick=$css&lang.tsx",
     "isEntry": true,
@@ -203,12 +208,13 @@
       "_web-CrSTe0ot.js",
       "_server-7p5gp8ni.js",
       "_core-BK1d-RPn.js",
-      "_garage-BwMhEIWG.js",
+      "_cars-BgmunzU4.js",
+      "_garage-DQbDfqDS.js",
       "_ScoreRing-DFxffp_E.js"
     ]
   },
   "src/routes/index.tsx?pick=default&pick=$css&lang.tsx": {
-    "file": "_build/assets/index-CKUwXGZZ.js",
+    "file": "_build/assets/index-CvVrp_FT.js",
     "name": "index",
     "src": "src/routes/index.tsx?pick=default&pick=$css&lang.tsx",
     "isEntry": true,
@@ -218,7 +224,7 @@
       "_deals-DhKwr1MX.js",
       "_server-7p5gp8ni.js",
       "_sort-CBENWIhW.js",
-      "_garage-BwMhEIWG.js",
+      "_garage-DQbDfqDS.js",
       "_ScoreRing-DFxffp_E.js"
     ],
     "css": [

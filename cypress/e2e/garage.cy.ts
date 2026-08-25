@@ -33,15 +33,17 @@ describe("Garage — lifecycle and owner verdicts", () => {
     cy.get('[data-cy="save-pick"]').should("be.visible").click();
 
     cy.visit("/garage");
-    cy.get(".garage-card", { timeout: 10000 }).first().within(() => {
-      // Transition to Owned
-      cy.get(".status-tab").contains("Owned").click();
-      cy.get(".garage-card__status").should("contain", "Owned");
+    cy.get(".garage-card", { timeout: 10000 })
+      .first()
+      .within(() => {
+        // Transition to Owned
+        cy.get(".status-tab").contains("Owned").click();
+        cy.get(".garage-card__status").should("contain", "Owned");
 
-      // Transition to Sold
-      cy.get(".status-tab").contains("Sold").click();
-      cy.get(".garage-card__status").should("contain", "Sold");
-    });
+        // Transition to Sold
+        cy.get(".status-tab").contains("Sold").click();
+        cy.get(".garage-card__status").should("contain", "Sold");
+      });
 
     // Verify persistence across reload
     cy.reload();
@@ -54,19 +56,21 @@ describe("Garage — lifecycle and owner verdicts", () => {
     cy.get('[data-cy="save-pick"]').should("be.visible").click();
 
     cy.visit("/garage");
-    cy.get(".garage-card", { timeout: 10000 }).first().within(() => {
-      cy.contains("button", "Log owner verdict").click();
+    cy.get(".garage-card", { timeout: 10000 })
+      .first()
+      .within(() => {
+        cy.contains("button", "Log owner verdict").click();
 
-      // Form fill
-      cy.get(".verdict-form__input").first().clear().type("12500");
-      cy.get(".verdict-form__textarea").clear().type("Replaced timing belt at 150k km. Ultra reliable daily driver.");
-      cy.get('button[type="submit"]').contains("Save verdict").click();
+        // Form fill
+        cy.get(".verdict-form__input").first().clear().type("12500");
+        cy.get(".verdict-form__textarea").clear().type("Replaced timing belt at 150k km. Ultra reliable daily driver.");
+        cy.get('button[type="submit"]').contains("Save verdict").click();
 
-      // Display verdict
-      cy.get(".verdict__badge").should("contain", "Would recommend");
-      cy.get(".verdict__cost").should("contain", "12 500 Kč/yr real");
-      cy.get(".verdict__note").should("contain", "Ultra reliable daily driver.");
-    });
+        // Display verdict
+        cy.get(".verdict__badge").should("contain", "Would recommend");
+        cy.get(".verdict__cost").should("contain", "12 500 Kč/yr real");
+        cy.get(".verdict__note").should("contain", "Ultra reliable daily driver.");
+      });
 
     // Persists across browser reload
     cy.reload();

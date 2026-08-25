@@ -139,9 +139,9 @@ export default function Home() {
                 collection={presetCollection()}
                 inputValue={query()}
                 onInputValueChange={(d) => {
-                  setQuery(d.inputValue);
-                  if (d.inputValue) {
-                    setPreset("");
+                  if (d.reason === "input-change") {
+                    setQuery(d.inputValue);
+                    if (d.inputValue) setPreset("");
                     setComboboxOpen(true);
                   }
                 }}

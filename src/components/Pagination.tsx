@@ -69,7 +69,7 @@ export function Pagination(props: Props) {
       </div>
 
       <Show when={totalPages() > 1}>
-        <nav class="pagination__nav" aria-label="Pagination">
+        <nav aria-label="Pagination" class="pagination__nav">
           <button
             class="pagination__arrow"
             disabled={props.page <= 1}

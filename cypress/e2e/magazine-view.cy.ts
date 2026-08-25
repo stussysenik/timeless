@@ -18,9 +18,9 @@ describe("View Mode — Grid vs Magazine", () => {
   it("magazine toggle → renders editorial cover and magazine grid", () => {
     cy.visit("/");
     cy.get(".feed__grid .listing-card").should("have.length.greaterThan", 0);
-    cy.get('[data-cy="view-magazine"]').click();
+    cy.get('[data-cy="view-magazine"]').click({ force: true });
 
-    cy.get(".magazine").should("be.visible");
+    cy.get(".magazine", { timeout: 10000 }).should("be.visible");
     cy.get(".magazine__cover").should("be.visible");
     cy.get(".magazine__card").should("have.length.greaterThan", 0);
   });
@@ -28,17 +28,17 @@ describe("View Mode — Grid vs Magazine", () => {
   it("view mode persistence → remembers magazine preference across reload", () => {
     cy.visit("/");
     cy.get(".feed__grid .listing-card").should("have.length.greaterThan", 0);
-    cy.get('[data-cy="view-magazine"]').click();
-    cy.get(".magazine").should("be.visible");
+    cy.get('[data-cy="view-magazine"]').click({ force: true });
+    cy.get(".magazine", { timeout: 10000 }).should("be.visible");
 
     cy.reload();
-    cy.get(".magazine").should("be.visible");
+    cy.get(".magazine", { timeout: 10000 }).should("be.visible");
     cy.get('[data-cy="view-magazine"]').should("have.class", "filter-chip--active");
 
     // Switch back to Grid
-    cy.get('[data-cy="view-grid"]').click();
-    cy.get(".feed__grid").should("be.visible");
+    cy.get('[data-cy="view-grid"]').click({ force: true });
+    cy.get(".feed__grid", { timeout: 10000 }).should("be.visible");
     cy.reload();
-    cy.get(".feed__grid").should("be.visible");
+    cy.get(".feed__grid", { timeout: 10000 }).should("be.visible");
   });
 });

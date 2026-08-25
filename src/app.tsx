@@ -1,5 +1,5 @@
 import { Link, MetaProvider } from "@solidjs/meta";
-import { Route, Router, type RouteSectionProps } from "@solidjs/router";
+import { A, Route, Router, type RouteSectionProps } from "@solidjs/router";
 import { FileRoutes } from "@solidjs/start/router";
 import { createSignal, onMount, Show, Suspense } from "solid-js";
 import "./styles/app.css";
@@ -15,34 +15,39 @@ function getInitialTheme(): Theme {
   return "dark";
 }
 
+const [theme, setTheme] = createSignal<Theme>(getInitialTheme());
+
+function toggleTheme() {
+  const next = theme() === "dark" ? "light" : "dark";
+  setTheme(next);
+  if (typeof document !== "undefined") {
+    document.documentElement.setAttribute("data-theme", next);
+  }
+  try {
+    localStorage.setItem("timeless-theme", next);
+  } catch {}
+}
+
 function SiteHeader() {
   const [menuOpen, setMenuOpen] = createSignal(false);
   return (
     <header class="site-header">
       <div class="container flex items-center justify-between gap-3">
-        <a class="site-logo" href="/">
+        <A class="site-logo" href="/">
           Timeless<span>.</span>
-        </a>
+        </A>
         <nav class="site-nav">
-          <a href="/">Feed</a>
-          <a href="/garage">Garage</a>
-          <a href="/activity">Activity</a>
-          <a href="/analytics">Analytics</a>
-          <a href="/methodology">Methodology</a>
-          <a href="/faq">FAQ</a>
+          <A href="/">Feed</A>
+          <A href="/garage">Garage</A>
+          <A href="/activity">Activity</A>
+          <A href="/analytics">Analytics</A>
+          <A href="/methodology">Methodology</A>
+          <A href="/faq">FAQ</A>
         </nav>
         <button
           aria-label="Toggle theme"
           class="theme-toggle"
-          onClick={() => {
-            const root = document.documentElement;
-            const current = root.getAttribute("data-theme") || "dark";
-            const next = current === "dark" ? "light" : "dark";
-            root.setAttribute("data-theme", next);
-            try {
-              localStorage.setItem("timeless-theme", next);
-            } catch {}
-          }}
+          onClick={toggleTheme}
           type="button"
         >
           <ThemeIcon />
