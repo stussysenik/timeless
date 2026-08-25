@@ -293,7 +293,7 @@ export function loadShops(query: ShopQuery = {}): Shop[] {
     .prepare(`SELECT * FROM shops ${where.length ? `WHERE ${where.join(" AND ")}` : ""}`)
     .all(args) as Array<Record<string, unknown>>;
 
-  const shops: Shop[] = rows.map((r) => {
+  let shops: Shop[] = rows.map((r) => {
     const lat = r.lat as number;
     const lng = r.lng as number;
     return {
