@@ -10,6 +10,7 @@ describe("View Mode — Grid vs Magazine", () => {
 
   it("default view → renders standard grid layout", () => {
     cy.visit("/");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".feed__grid").should("be.visible");
     cy.get(".magazine").should("not.exist");
     cy.get('[data-cy="view-grid"]').should("have.class", "filter-chip--active");
@@ -17,8 +18,9 @@ describe("View Mode — Grid vs Magazine", () => {
 
   it("magazine toggle → renders editorial cover and magazine grid", () => {
     cy.visit("/");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".feed__grid .listing-card").should("have.length.greaterThan", 0);
-    cy.get('[data-cy="view-magazine"]').click({ force: true });
+    cy.get('[data-cy="view-magazine"]').click();
 
     cy.get(".magazine", { timeout: 10000 }).should("be.visible");
     cy.get(".magazine__cover").should("be.visible");
@@ -27,18 +29,21 @@ describe("View Mode — Grid vs Magazine", () => {
 
   it("view mode persistence → remembers magazine preference across reload", () => {
     cy.visit("/");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".feed__grid .listing-card").should("have.length.greaterThan", 0);
-    cy.get('[data-cy="view-magazine"]').click({ force: true });
+    cy.get('[data-cy="view-magazine"]').click();
     cy.get(".magazine", { timeout: 10000 }).should("be.visible");
 
     cy.reload();
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".magazine", { timeout: 10000 }).should("be.visible");
     cy.get('[data-cy="view-magazine"]').should("have.class", "filter-chip--active");
 
     // Switch back to Grid
-    cy.get('[data-cy="view-grid"]').click({ force: true });
+    cy.get('[data-cy="view-grid"]').click();
     cy.get(".feed__grid", { timeout: 10000 }).should("be.visible");
     cy.reload();
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".feed__grid", { timeout: 10000 }).should("be.visible");
   });
 });

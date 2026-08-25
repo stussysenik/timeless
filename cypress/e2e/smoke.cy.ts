@@ -16,6 +16,7 @@ describe("Timeless — critical paths", () => {
 
   it("home: header, search combobox, and listing grid render", () => {
     cy.visit("/");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.contains("h1", "Timeless").should("be.visible");
     cy.get(".combobox__input").should("exist");
     cy.get(".feed__grid .listing-card").should("have.length.greaterThan", 10);
@@ -23,8 +24,7 @@ describe("Timeless — critical paths", () => {
 
   it("home: result count reflects the feed", () => {
     cy.visit("/");
-    // Solid hydration fragments the text node around comments, so a regex match
-    // on the whole text fails — assert on the digit + keyword parts instead.
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".feed__count").should("contain", "result");
     cy.get(".feed__count")
       .invoke("text")
@@ -33,6 +33,7 @@ describe("Timeless — critical paths", () => {
 
   it("home: combobox search filters the grid live", () => {
     cy.visit("/");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".feed__grid .listing-card").then(($cards) => {
       const before = $cards.length;
       cy.get(".combobox__input").focus().type("Škoda");
@@ -42,15 +43,17 @@ describe("Timeless — critical paths", () => {
 
   it("home: combobox preset select filters the grid", () => {
     cy.visit("/");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".feed__count").should("contain", "results");
     cy.get(".combobox__input").focus().type("Bulletproof");
-    cy.get(".combobox__item").first().click({ force: true });
+    cy.get(".combobox__item").first().click();
     cy.get(".feed__count", { timeout: 10000 }).should("contain", "40 results");
     cy.get(".feed__grid .listing-card").should("have.length.greaterThan", 0);
   });
 
   it("home: sort Select changes ordering", () => {
     cy.visit("/");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".feed__grid .listing-card")
       .first()
       .then(($first) => {
@@ -64,6 +67,7 @@ describe("Timeless — critical paths", () => {
 
   it("home: theme toggle flips data-theme on <html>", () => {
     cy.visit("/");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get("html").should("have.attr", "data-theme", "dark");
     cy.get(".theme-toggle").click();
     cy.get("html").should("have.attr", "data-theme", "light");
@@ -71,6 +75,7 @@ describe("Timeless — critical paths", () => {
 
   it("detail: loads a car with projection, failures, similar", () => {
     cy.visit("/cars/toyota-land-cruiser-2004-prime");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".detail-hero img, .detail-hero svg").should("exist");
     cy.get(".detail-stats .detail-stat").should("have.length.greaterThan", 0);
     cy.contains("Common failures").should("exist");
@@ -82,6 +87,7 @@ describe("Timeless — critical paths", () => {
 
   it("detail: annual-km input updates the projection", () => {
     cy.visit("/cars/toyota-land-cruiser-2004-prime");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.contains("Year 1").should("exist");
     cy.get(".annual-km-input").clear().type("30000");
     cy.get(".timeline__year").should("contain", "Year");
@@ -89,14 +95,17 @@ describe("Timeless — critical paths", () => {
 
   it("detail: save pick toggles and persists across reload", () => {
     cy.visit("/cars/toyota-land-cruiser-2004-prime");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get('[data-cy="save-pick"]', { timeout: 10000 }).should("be.visible").click();
     cy.get('[data-cy="save-pick"]').should("contain", "Saved");
     cy.reload();
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get('[data-cy="save-pick"]', { timeout: 10000 }).should("contain", "Saved");
   });
 
   it("analytics: renders overview cards, bar charts, and best-value table", () => {
     cy.visit("/analytics");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.contains("h1", "Market analytics").should("be.visible");
     cy.get(".analytics-card").should("have.length.greaterThan", 0);
     cy.get(".bar-row").should("have.length.greaterThan", 0);
@@ -105,11 +114,13 @@ describe("Timeless — critical paths", () => {
 
   it("navigation: header links route to each section", () => {
     cy.visit("/");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
+    cy.get(".feed__grid .listing-card").should("have.length.greaterThan", 0);
     cy.get(".site-nav a").contains("Analytics").click();
-    cy.contains("Market analytics", { timeout: 10000 }).should("be.visible");
+    cy.contains("h1", "Market analytics", { timeout: 10000 }).should("be.visible");
     cy.get(".site-nav a").contains("Methodology").click();
-    cy.contains("Methodology", { timeout: 10000 }).should("be.visible");
+    cy.contains("h1", "Methodology", { timeout: 10000 }).should("be.visible");
     cy.get(".site-nav a").contains("Feed").click();
-    cy.contains("Timeless", { timeout: 10000 }).should("be.visible");
+    cy.contains("h1", "Timeless", { timeout: 10000 }).should("be.visible");
   });
 });

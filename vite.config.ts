@@ -35,6 +35,10 @@ export default defineConfig({
       presets: [presetWind4()],
     }),
     solidStart(),
+    // Nitro drives the production .output/ build (server functions + prerender).
+    // Without it, `vite build` stops at the intermediate dist/ and never emits a
+    // deployable bundle. The vercel preset bundles server functions for Vercel.
+    nitro({ preset: "vercel" }),
   ],
   server: {
     fs: {

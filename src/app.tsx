@@ -15,7 +15,7 @@ function getInitialTheme(): Theme {
   return "dark";
 }
 
-const [theme, setTheme] = createSignal<Theme>(getInitialTheme());
+const [theme, setTheme] = createSignal<Theme>("dark");
 
 function toggleTheme() {
   const next = theme() === "dark" ? "light" : "dark";
@@ -85,6 +85,7 @@ function SiteHeader() {
 function ThemeIcon() {
   return (
     <svg
+      aria-hidden="true"
       fill="none"
       height="16"
       stroke="currentColor"
@@ -117,10 +118,11 @@ function SiteFooter() {
 }
 
 function AppShell(props: RouteSectionProps) {
-  const [theme, setTheme] = createSignal<Theme>(getInitialTheme());
-
   onMount(() => {
-    document.documentElement.setAttribute("data-theme", theme());
+    const initial = getInitialTheme();
+    setTheme(initial);
+    document.documentElement.setAttribute("data-theme", initial);
+    document.documentElement.setAttribute("data-hydrated", "true");
   });
 
   return (
