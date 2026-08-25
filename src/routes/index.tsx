@@ -4,7 +4,7 @@ import { createFeed, PRESETS, type SortKey } from "~/components/feed";
 import { ListingCard } from "~/components/ListingCard";
 import { MagazineView } from "~/components/MagazineView";
 import { Pagination } from "~/components/Pagination";
-import type { FilterParams, Car } from "~/core/types";
+import type { Car, FilterParams } from "~/core/types";
 import carsCatalog from "~/data/cars.json";
 import { fetchCars } from "~/data/server";
 import { useGarage } from "~/store/garage";

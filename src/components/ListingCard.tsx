@@ -33,7 +33,12 @@ export function ListingCard(props: Props) {
     <a class="listing-card" href={`/cars/${car().id}`}>
       <div class="listing-card__media">
         {img() && !imgError() ? (
-          <img alt={`${car().make} ${car().model}`} loading="lazy" onError={() => setImgError(true)} src={img() ?? ""} />
+          <img
+            alt={`${car().make} ${car().model}`}
+            loading="lazy"
+            onError={() => setImgError(true)}
+            src={img() ?? ""}
+          />
         ) : (
           <div class="listing-card__placeholder">
             <span>

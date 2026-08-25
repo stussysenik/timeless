@@ -44,12 +44,7 @@ function SiteHeader() {
           <A href="/methodology">Methodology</A>
           <A href="/faq">FAQ</A>
         </nav>
-        <button
-          aria-label="Toggle theme"
-          class="theme-toggle"
-          onClick={toggleTheme}
-          type="button"
-        >
+        <button aria-label="Toggle theme" class="theme-toggle" onClick={toggleTheme} type="button">
           <ThemeIcon />
         </button>
         <button aria-label="Toggle navigation" class="btn-toggle" onClick={() => setMenuOpen((v) => !v)} type="button">

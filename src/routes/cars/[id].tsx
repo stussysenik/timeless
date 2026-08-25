@@ -188,12 +188,7 @@ export default function CarDetail() {
                             documented
                           </li>
                         </ul>
-                        <button
-                          class="btn-apply mt-3"
-                          data-cy="save-pick"
-                          onClick={() => toggle(c().id)}
-                          type="button"
-                        >
+                        <button class="btn-apply mt-3" data-cy="save-pick" onClick={() => toggle(c().id)} type="button">
                           {isSaved() ? "★ Saved" : "☆ Save pick"}
                         </button>
                       </div>
