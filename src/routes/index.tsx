@@ -140,7 +140,8 @@ export default function Home() {
                 collection={presetCollection()}
                 inputValue={query()}
                 onInputValueChange={(d) => {
-                  if (d.reason === "input-change") {
+                  const isPresetLabel = PRESETS.some((p) => p.label.toLowerCase() === d.inputValue.toLowerCase());
+                  if (!isPresetLabel) {
                     setQuery(d.inputValue);
                     if (d.inputValue) setPreset("");
                     setComboboxOpen(true);
