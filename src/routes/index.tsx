@@ -164,13 +164,6 @@ export default function Home() {
                   <Combobox.Input
                     class="combobox__input"
                     onFocus={() => setComboboxOpen(true)}
-                    onInput={(e) => {
-                      setQuery(e.currentTarget.value);
-                      if (e.currentTarget.value) {
-                        setPreset("");
-                        setComboboxOpen(true);
-                      }
-                    }}
                     ref={(el) => (searchRef = el)}
                   />
                   <Combobox.ClearTrigger class="combobox__clear">×</Combobox.ClearTrigger>

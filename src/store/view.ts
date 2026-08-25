@@ -23,6 +23,13 @@ function persist(mode: ViewMode) {
 const [mode, setMode] = createSignal<ViewMode>(load());
 
 export function useViewMode() {
+  if (typeof window !== "undefined") {
+    const stored = load();
+    if (stored !== mode()) {
+      setMode(stored);
+    }
+  }
+
   const set = (next: ViewMode) => {
     setMode(next);
     persist(next);
