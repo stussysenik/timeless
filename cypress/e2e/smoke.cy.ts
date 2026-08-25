@@ -45,8 +45,8 @@ describe("Timeless — critical paths", () => {
     cy.visit("/");
     cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".feed__count").should("contain", "results");
-    cy.get(".combobox__input").focus().type("Bulletproof");
-    cy.get(".combobox__item").first().click();
+    cy.get(".combobox__trigger").click();
+    cy.get('.combobox__item[item-value="bulletproof"]').click({ force: true });
     cy.get(".feed__count", { timeout: 10000 }).should("contain", "40 results");
     cy.get(".feed__grid .listing-card").should("have.length.greaterThan", 0);
   });

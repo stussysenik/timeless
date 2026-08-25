@@ -4,7 +4,7 @@ const STORAGE_KEY = "timeless-view";
 
 export type ViewMode = "grid" | "magazine";
 
-function load(): ViewMode {
+export function loadViewMode(): ViewMode {
   if (typeof window === "undefined") return "grid";
   try {
     const val = localStorage.getItem(STORAGE_KEY);
@@ -20,16 +20,9 @@ function persist(mode: ViewMode) {
   } catch {}
 }
 
-const [mode, setMode] = createSignal<ViewMode>(load());
+const [mode, setMode] = createSignal<ViewMode>("grid");
 
 export function useViewMode() {
-  if (typeof window !== "undefined") {
-    const stored = load();
-    if (stored !== mode()) {
-      setMode(stored);
-    }
-  }
-
   const set = (next: ViewMode) => {
     setMode(next);
     persist(next);
