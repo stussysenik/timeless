@@ -34,6 +34,15 @@ export default function Home() {
   const location = useLocation();
   const view = useViewMode();
 
+  onMount(() => {
+    try {
+      const saved = localStorage.getItem("timeless-view") as "grid" | "magazine" | null;
+      if (saved === "magazine" || saved === "grid") {
+        view.setMode(saved);
+      }
+    } catch {}
+  });
+
   const filter = createMemo<FilterParams>(() => {
     // Activate the (already-working) geo-filter only when the user opts in.
     const coords = location.enabled() ? location.coords() : null;
@@ -140,16 +149,16 @@ export default function Home() {
                 collection={presetCollection()}
                 inputValue={query()}
                 onInputValueChange={(d) => {
-                  const isPresetLabel = PRESETS.some((p) => p.label.toLowerCase() === d.inputValue.toLowerCase());
-                  if (!isPresetLabel) {
+                  if (d.reason === "input-change") {
                     setQuery(d.inputValue);
-                    if (d.inputValue) setPreset("");
+                    setPreset("");
                     setComboboxOpen(true);
                   }
                 }}
                 onOpenChange={(d) => setComboboxOpen(d.open)}
                 onValueChange={(d) => {
-                  setPreset(d.value[0] ?? "");
+                  const val = d.value[0] ?? "";
+                  setPreset(val);
                   setQuery("");
                   setComboboxOpen(false);
                 }}
