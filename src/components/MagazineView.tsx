@@ -33,8 +33,8 @@ export function MagazineView(props: Props) {
 
 function imgSrc(car: Car): string | null {
   return (
-    car.media.find((m) => m.provenance === "advert" && m.status !== "blocked")?.media_url ??
-    car.media.find((m) => m.status !== "blocked")?.media_url ??
+    car.media?.find((m) => m.provenance === "advert" && m.status !== "blocked")?.media_url ??
+    car.media?.find((m) => m.status !== "blocked")?.media_url ??
     car.image_url ??
     null
   );

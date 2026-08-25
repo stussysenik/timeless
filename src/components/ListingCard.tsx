@@ -23,9 +23,10 @@ export function ListingCard(props: Props) {
   const atomic = getAtomicProperties(car);
   const [imgError, setImgError] = createSignal(false);
   const img = () =>
-    car.media.find((m) => m.provenance === "advert" && m.status !== "blocked")?.media_url ??
-    car.media.find((m) => m.status !== "blocked")?.media_url ??
-    car.image_url;
+    car.media?.find((m) => m.provenance === "advert" && m.status !== "blocked")?.media_url ??
+    car.media?.find((m) => m.status !== "blocked")?.media_url ??
+    car.image_url ??
+    null;
   const { enabled: locActive } = useLocation();
 
   return (

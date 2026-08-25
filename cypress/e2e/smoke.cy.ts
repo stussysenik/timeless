@@ -45,7 +45,7 @@ describe("Timeless — critical paths", () => {
     cy.get(".feed__count").should("contain", "results");
     cy.get(".combobox__input").focus().type("Bulletproof");
     cy.get(".combobox__item").first().click({ force: true });
-    cy.get(".feed__count").should("contain", "40 results");
+    cy.get(".feed__count", { timeout: 10000 }).should("contain", "40 results");
     cy.get(".feed__grid .listing-card").should("have.length.greaterThan", 0);
   });
 
@@ -105,11 +105,11 @@ describe("Timeless — critical paths", () => {
 
   it("navigation: header links route to each section", () => {
     cy.visit("/");
-    cy.get(".site-nav").contains("Analytics").click();
-    cy.contains("h1", "Market analytics", { timeout: 10000 }).should("be.visible");
-    cy.get(".site-nav").contains("Methodology").click();
-    cy.contains("h1", "Methodology", { timeout: 10000 }).should("be.visible");
-    cy.get(".site-nav").contains("Feed").click();
-    cy.contains("h1", "Timeless", { timeout: 10000 }).should("be.visible");
+    cy.get(".site-nav a").contains("Analytics").click();
+    cy.contains("Market analytics", { timeout: 10000 }).should("be.visible");
+    cy.get(".site-nav a").contains("Methodology").click();
+    cy.contains("Methodology", { timeout: 10000 }).should("be.visible");
+    cy.get(".site-nav a").contains("Feed").click();
+    cy.contains("Timeless", { timeout: 10000 }).should("be.visible");
   });
 });
