@@ -1,92 +1,120 @@
-import { A, useSearchParams } from "@solidjs/router";
+import { Combobox, createListCollection, Select } from "@ark-ui/solid";
 import { createMemo, createResource, createSignal, For, onMount, Show, Suspense } from "solid-js";
-import { type CommandAction, CommandBar } from "~/components/CommandBar";
-import { createFeed, PRESETS, type SortKey, type ViewMode } from "~/components/feed";
-import { ScoreRing } from "~/components/ScoreRing";
-import { getAtomicProperties, getDealRating } from "~/core";
-import { fmt, marketBadge, nextUrgency, scoreColor, timeAgo } from "~/core/format";
-import type { Car, FilterParams } from "~/core/types";
+import { createFeed, PRESETS, type SortKey } from "~/components/feed";
+import { ListingCard } from "~/components/ListingCard";
+import { MagazineView } from "~/components/MagazineView";
+import { Pagination } from "~/components/Pagination";
+import type { FilterParams } from "~/core/types";
 import { fetchCars } from "~/data/server";
-import { usePicks } from "~/store/picks";
+import { useGarage } from "~/store/garage";
+import { useLocation } from "~/store/location";
+import { useViewMode } from "~/store/view";
 
 export default function Home() {
   const [cars] = createResource(fetchCars);
-  const [searchParams, setSearchParams] = useSearchParams();
 
   const [query, setQuery] = createSignal("");
-  const [preset, setPreset] = createSignal((searchParams.preset as string) || "");
-  const [sortKey, setSortKey] = createSignal<SortKey>((searchParams.sort as SortKey) || "deal");
+  const [preset, setPreset] = createSignal("");
+  const [comboboxOpen, setComboboxOpen] = createSignal(false);
+  const [sortKey, setSortKey] = createSignal<SortKey>("deal");
   const [sortDir, setSortDir] = createSignal<"asc" | "desc">("asc");
-  const [view, setView] = createSignal<ViewMode>("list");
-  const [maxPrice, setMaxPrice] = createSignal<number | undefined>(undefined);
-  const [minLongevity, setMinLongevity] = createSignal(0);
-  const [make, setMake] = createSignal("");
 
-  const { toggle, has } = usePicks();
+  // Manual location fallback (geolocation denied / SSG / headless). Two small
+  // inputs feed setManual(lat, lng) on apply.
+  const [manualLat, setManualLat] = createSignal("50.0875");
+  const [manualLng, setManualLng] = createSignal("14.4214");
+  const applyManualLocation = () => {
+    const lat = Number(manualLat());
+    const lng = Number(manualLng());
+    if (Number.isFinite(lat) && Number.isFinite(lng)) location.setManual(lat, lng);
+  };
 
-  const filter = createMemo<FilterParams>(() => ({
-    q: query(),
-    preset: preset(),
-    max_price: maxPrice(),
-    min_longevity: minLongevity(),
-    make: make() || undefined,
-  }));
+  const { toggle, has } = useGarage();
+  const location = useLocation();
+  const view = useViewMode();
+
+  const filter = createMemo<FilterParams>(() => {
+    // Activate the (already-working) geo-filter only when the user opts in.
+    const coords = location.enabled() ? location.coords() : null;
+    return {
+      q: query(),
+      preset: preset(),
+      ...(coords ? { lat: coords.lat, lng: coords.lng, max_dist_km: location.radiusKm() } : {}),
+    };
+  });
+
+  const RADIUS_OPTIONS = [25, 50, 100];
 
   const carsList = createMemo(() => cars() ?? []);
   const feed = createFeed(carsList, filter, sortKey, sortDir);
 
-  const makes = createMemo(() => Array.from(new Set((cars() ?? []).map((c) => c.make))).sort());
+  // Pagination state — reset to page 1 whenever the result set changes
+  // (filter, sort, or page-size change). The page size persists across
+  // navigation; the page number resets on any filter/sort change.
+  const [page, setPage] = createSignal(1);
+  const [pageSize, setPageSize] = createSignal(24);
 
-  // Command-bar actions: the seven highest-value presets, each bound to its
-  // ⌘0–⌘6 shortcut. These are the "what matters" paths — the billboard slots
-  // that let a user reach any curated view without touching the mouse.
-  const commandActions = createMemo<CommandAction[]>(() =>
-    PRESETS.slice(0, 7).map((p, i) => ({
-      id: p.id || "all",
-      label: p.label,
-      icon: p.icon,
-      hint: `⌘${i}`,
-      run: () => setPreset(p.id),
-    })),
-  );
-
-  const overview = createMemo(() => {
-    const list = cars() ?? [];
-    const avg = list.length ? Math.round(list.reduce((s, c) => s + c.price_czk, 0) / list.length) : 0;
-    const avgLong = list.length ? Math.round(list.reduce((s, c) => s + c.longevity_score, 0) / list.length) : 0;
-    return { total: list.length, avg, avgLong };
+  // Reset page when the filtered result count changes (user changed filter/sort).
+  let lastCount = 0;
+  createMemo(() => {
+    const count = feed.sorted().length;
+    if (count !== lastCount) {
+      lastCount = count;
+      setPage(1);
+    }
   });
 
-  // Keyboard shortcuts: / focus search, g/v/l view modes, s sort toggle, c clear.
+  const onPageSizeChange = (size: number) => {
+    setPageSize(size);
+    setPage(1);
+  };
+
+  const paginatedCars = createMemo(() => {
+    const start = (page() - 1) * pageSize();
+    return feed.sorted().slice(start, start + pageSize());
+  });
+
+  // Combobox collection: the presets. Selecting one applies a curated filter;
+  // typing filters by make/model. They're mutually exclusive — picking a preset
+  // clears the query, typing clears the preset.
+  const presetCollection = createMemo(() =>
+    createListCollection({
+      items: PRESETS,
+      itemToValue: (p) => p.id,
+      itemToString: (p) => p.label,
+    }),
+  );
+
+  // Select collection: sort keys.
+  const sortOptions = [
+    { label: "Deal score", value: "deal" },
+    { label: "Longevity", value: "longevity" },
+    { label: "Price", value: "price" },
+    { label: "Value", value: "value" },
+    { label: "Mileage", value: "mileage" },
+    { label: "Year", value: "year" },
+    { label: "Repair cost", value: "repair" },
+  ];
+  const sortCollection = createListCollection({
+    items: sortOptions,
+    itemToValue: (o) => o.value,
+    itemToString: (o) => o.label,
+  });
+
+  // Keyboard: / focuses the combobox input.
   let searchRef: HTMLInputElement | undefined;
   onMount(() => {
     const handler = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-      const meta = e.metaKey || e.ctrlKey;
-      if (meta && e.key.toLowerCase() === "k") {
+      if (e.key === "/" && !(e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         searchRef?.focus();
-        return;
-      }
-      if (meta && ["0", "1", "2", "3", "4", "5", "6"].includes(e.key)) {
-        // ⌘0–⌘6 fire presets — handled by the CommandBar's own listener.
-        return;
-      }
-      if (e.key === "/" && !meta) {
-        e.preventDefault();
-        searchRef?.focus();
-      } else if (e.key === "g") setView("gallery");
-      else if (e.key === "l") setView("list");
-      else if (e.key === "t") setView("reader");
-      else if (e.key === "c") {
-        setQuery("");
-        setPreset("");
-        setMake("");
-        setMaxPrice(undefined);
-        setMinLongevity(0);
       } else if (e.key === "s") {
         setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+      } else if (e.key === "c") {
+        setQuery("");
+        setPreset("");
       }
     };
     window.addEventListener("keydown", handler);
@@ -96,480 +124,225 @@ export default function Home() {
   return (
     <Suspense fallback={<div class="empty-state">Loading inventory…</div>}>
       <Show when={cars()}>
-        {(loaded) => {
-          const list = loaded();
-          return (
-            <>
-              <section class="hero">
-                <h1>Know the car you buy.</h1>
-                <p class="lead">
-                  Prague used cars ranked by what they'll cost to keep alive to 200,000 km — common failures, repair
-                  costs, longevity, and price context.
-                </p>
-                <div class="hero-proof mt-5">
-                  <div>
-                    <strong>{overview().total}</strong>
-                    <span>cars tracked</span>
-                  </div>
-                  <div>
-                    <strong>{fmt(overview().avg)} Kč</strong>
-                    <span>avg price</span>
-                  </div>
-                  <div>
-                    <strong>{overview().avgLong}/100</strong>
-                    <span>avg longevity</span>
-                  </div>
-                </div>
-              </section>
+        <section class="feed">
+          <header class="feed__header">
+            <div class="feed__title-block">
+              <h1 class="feed__title">Timeless</h1>
+              <p class="feed__lead">Prague used cars ranked by what they'll cost to keep alive to 200,000 km.</p>
+            </div>
 
-              <DealCarousel cars={feed.topDeals()} />
-
-              <section class="chapter">
-                <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
-                  <h2 class="chapter__title">
-                    Inventory <span class="chapter__subtitle">{feed.sorted().length} results</span>
-                  </h2>
-                  <div class="mode-bar">
-                    <div aria-label="View mode" class="mode-switch" role="tablist">
-                      {(["list", "gallery", "reader"] as ViewMode[]).map((v) => (
-                        <button
-                          class="mode-btn"
-                          classList={{ "mode-btn--active": view() === v }}
-                          onClick={() => setView(v)}
-                        >
-                          <span class="mode-btn__icon">{v === "list" ? "☰" : v === "gallery" ? "▦" : "▤"}</span>
-                          <span>
-                            <span class="mode-btn__title">
-                              {v === "list" ? "List" : v === "gallery" ? "Gallery" : "Reader"}
-                            </span>
-                            <span class="mode-btn__desc">
-                              {v === "list" ? "scan rows" : v === "gallery" ? "visual cards" : "data table"}
-                            </span>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <CommandBar
-                  actions={commandActions()}
-                  inputRef={(el) => (searchRef = el)}
-                  onQuery={setQuery}
-                  onViewMode={setView}
-                  query={query}
-                  viewMode={view}
-                />
-
-                <div class="feed-filters__row flex gap-2 mt-3 mb-4 flex-wrap items-center">
-                  <select class="btn-toggle" onChange={(e) => setMake(e.currentTarget.value)} value={make()}>
-                    <option value="">All makes</option>
-                    <For each={makes()}>{(m) => <option value={m}>{m}</option>}</For>
-                  </select>
-                  <label class="flex items-center gap-2 text-xs font-mono text-[var(--text-secondary)]">
-                    Min longevity
-                    <input
-                      max="100"
-                      min="0"
-                      onInput={(e) => setMinLongevity(Number(e.currentTarget.value))}
-                      type="range"
-                      value={minLongevity()}
-                    />
-                    <span class="w-6 text-right">{minLongevity()}</span>
-                  </label>
-                  <label class="flex items-center gap-2 text-xs font-mono text-[var(--text-secondary)]">
-                    Max price
-                    <input
-                      class="annual-km-input"
-                      min="0"
-                      onInput={(e) => {
-                        const v = e.currentTarget.value;
-                        setMaxPrice(v === "" ? undefined : Number(v));
-                      }}
-                      placeholder="∞"
-                      step={50000}
-                      type="number"
-                      value={maxPrice() ?? ""}
-                    />
-                  </label>
-                  <select
-                    class="btn-toggle"
-                    onChange={(e) => setSortKey(e.currentTarget.value as SortKey)}
-                    value={sortKey()}
-                  >
-                    <option value="deal">Sort: deal score</option>
-                    <option value="longevity">Sort: longevity</option>
-                    <option value="price">Sort: price</option>
-                    <option value="value">Sort: value</option>
-                    <option value="mileage">Sort: mileage</option>
-                    <option value="year">Sort: year</option>
-                    <option value="repair">Sort: repair cost</option>
-                  </select>
-                  <button class="btn-toggle" onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>
-                    {sortDir() === "asc" ? "↑ asc" : "↓ desc"}
-                  </button>
-                </div>
-
-                <Show
-                  fallback={
-                    <div class="empty-state">
-                      <div class="empty-state__icon">∅</div>
-                      <p>No cars match these criteria.</p>
-                    </div>
+            <div class="feed__controls">
+              <Combobox.Root
+                allowCustomValue
+                class="combobox"
+                closeOnSelect
+                collection={presetCollection()}
+                inputValue={query()}
+                onInputValueChange={(d) => {
+                  setQuery(d.inputValue);
+                  if (d.inputValue) {
+                    setPreset("");
+                    setComboboxOpen(true);
                   }
-                  when={feed.sorted().length > 0}
-                >
-                  <Show when={view() === "list"}>
-                    <div class="feed-list surface">
-                      <For each={feed.sorted()}>
-                        {(car, i) => (
-                          <FeedRow car={car} onToggle={() => toggle(car.id)} rank={i() + 1} saved={has(car.id)} />
-                        )}
-                      </For>
-                    </div>
-                  </Show>
-                  <Show when={view() === "gallery"}>
-                    <div class="feed-grid">
-                      <For each={feed.sorted()}>
-                        {(car, i) => (
-                          <FeedCard car={car} onToggle={() => toggle(car.id)} rank={i() + 1} saved={has(car.id)} />
-                        )}
-                      </For>
-                    </div>
-                  </Show>
-                  <Show when={view() === "reader"}>
-                    <div class="db-table-container">
-                      <table class="db-table">
-                        <thead>
-                          <tr>
-                            <th>#</th>
-                            <th>Car</th>
-                            <th>Year</th>
-                            <th>Mileage</th>
-                            <th>Price</th>
-                            <th>Longevity</th>
-                            <th>Repair/yr</th>
-                            <th>vs market</th>
-                            <th>Deal</th>
-                            <th>Pick</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <For each={feed.sorted()}>
-                            {(car, i) => (
-                              <ReaderRow car={car} onToggle={() => toggle(car.id)} rank={i() + 1} saved={has(car.id)} />
-                            )}
-                          </For>
-                        </tbody>
-                      </table>
-                    </div>
-                  </Show>
-                </Show>
-              </section>
+                }}
+                onOpenChange={(d) => setComboboxOpen(d.open)}
+                onValueChange={(d) => {
+                  setPreset(d.value[0] ?? "");
+                  setQuery("");
+                  setComboboxOpen(false);
+                }}
+                open={comboboxOpen()}
+                openOnChange
+                openOnClick
+                placeholder="Search make, model, or pick a preset…"
+                selectionBehavior="replace"
+              >
+                <Combobox.Label class="sr-only">Search</Combobox.Label>
+                <Combobox.Control class="combobox__control">
+                  <Combobox.Input
+                    class="combobox__input"
+                    onFocus={() => setComboboxOpen(true)}
+                    onInput={(e) => {
+                      setQuery(e.currentTarget.value);
+                      if (e.currentTarget.value) {
+                        setPreset("");
+                        setComboboxOpen(true);
+                      }
+                    }}
+                    ref={(el) => (searchRef = el)}
+                  />
+                  <Combobox.ClearTrigger class="combobox__clear">×</Combobox.ClearTrigger>
+                  <Combobox.Trigger class="combobox__trigger">▾</Combobox.Trigger>
+                </Combobox.Control>
+                <Combobox.Positioner class="combobox__positioner">
+                  <Combobox.Content class="combobox__content">
+                    <Combobox.Empty class="combobox__empty">No match</Combobox.Empty>
+                    <For each={PRESETS}>
+                      {(p) => (
+                        <Combobox.Item class="combobox__item" item={p} item-value={p.id}>
+                          <Combobox.ItemText class="combobox__item-label">
+                            <span class="combobox__item-icon">{p.icon}</span>
+                            {p.label}
+                          </Combobox.ItemText>
+                        </Combobox.Item>
+                      )}
+                    </For>
+                  </Combobox.Content>
+                </Combobox.Positioner>
+              </Combobox.Root>
 
-              <p class="text-xs font-mono text-[var(--text-tertiary)] mt-6 mb-4">
-                Shortcuts: <kbd>⌘K</kbd> command bar · <kbd>⌘0</kbd>–<kbd>⌘6</kbd> presets · <kbd>g</kbd> gallery ·{" "}
-                <kbd>l</kbd> list · <kbd>t</kbd> reader · <kbd>s</kbd> sort · <kbd>c</kbd> clear
-              </p>
-            </>
-          );
-        }}
+              <div class="feed__sort">
+                <Select.Root
+                  class="select"
+                  collection={sortCollection}
+                  onValueChange={(d) => setSortKey(d.value[0] as SortKey)}
+                  value={[sortKey()]}
+                >
+                  <Select.Label class="sr-only">Sort by</Select.Label>
+                  <Select.Control class="select__control">
+                    <Select.ValueText class="select__value" />
+                    <Select.Trigger class="select__trigger">▾</Select.Trigger>
+                  </Select.Control>
+                  <Select.Positioner class="select__positioner">
+                    <Select.Content class="select__content">
+                      <For each={sortOptions}>
+                        {(o) => (
+                          <Select.Item class="select__item" item={o} item-value={o.value}>
+                            <Select.ItemText>{o.label}</Select.ItemText>
+                          </Select.Item>
+                        )}
+                      </For>
+                    </Select.Content>
+                  </Select.Positioner>
+                </Select.Root>
+
+                <button
+                  class="feed__dir"
+                  onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+                  type="button"
+                >
+                  {sortDir() === "asc" ? "↑ asc" : "↓ desc"}
+                </button>
+              </div>
+
+              <div class="feed__view-toggle">
+                <button
+                  class="filter-chip"
+                  classList={{ "filter-chip--active": view.mode() === "grid" }}
+                  data-cy="view-grid"
+                  onClick={() => view.setMode("grid")}
+                  type="button"
+                >
+                  ▦ Grid
+                </button>
+                <button
+                  class="filter-chip"
+                  classList={{ "filter-chip--active": view.mode() === "magazine" }}
+                  data-cy="view-magazine"
+                  onClick={() => view.setMode("magazine")}
+                  type="button"
+                >
+                  ▤ Magazine
+                </button>
+              </div>
+
+              <div class="feed__near">
+                <button
+                  class="filter-chip"
+                  classList={{ "filter-chip--active": location.enabled() }}
+                  onClick={() => location.toggle()}
+                  type="button"
+                >
+                  ◎ Near me{location.enabled() ? ` · ${location.radiusKm()} km` : ""}
+                </button>
+                <Show when={location.enabled()}>
+                  <div class="feed__radius">
+                    <For each={RADIUS_OPTIONS}>
+                      {(km) => (
+                        <button
+                          class="filter-chip"
+                          classList={{ "filter-chip--active": location.radiusKm() === km }}
+                          onClick={() => location.setRadius(km)}
+                          type="button"
+                        >
+                          {km}
+                        </button>
+                      )}
+                    </For>
+                  </div>
+                </Show>
+                <Show when={!location.enabled()}>
+                  <div class="feed__location-manual">
+                    <input
+                      class="feed__location-input"
+                      onInput={(e) => setManualLat(e.currentTarget.value)}
+                      placeholder="lat"
+                      type="text"
+                      value={manualLat()}
+                    />
+                    <input
+                      class="feed__location-input"
+                      onInput={(e) => setManualLng(e.currentTarget.value)}
+                      placeholder="lng"
+                      type="text"
+                      value={manualLng()}
+                    />
+                    <button class="btn-apply btn-apply--sm" onClick={applyManualLocation} type="button">
+                      Set
+                    </button>
+                  </div>
+                </Show>
+              </div>
+            </div>
+
+            <div class="feed__count">
+              {feed.sorted().length} result{feed.sorted().length === 1 ? "" : "s"}
+            </div>
+          </header>
+
+          <Show
+            fallback={
+              <div class="empty-state">
+                <div class="empty-state__icon">∅</div>
+                <p>No cars match these criteria.</p>
+              </div>
+            }
+            when={feed.sorted().length > 0}
+          >
+            <Show
+              fallback={
+                <div class="feed__grid">
+                  <For each={paginatedCars()}>
+                    {(car, i) => (
+                      <ListingCard
+                        car={car}
+                        onToggle={() => toggle(car.id)}
+                        rank={(page() - 1) * pageSize() + i() + 1}
+                        saved={has(car.id)}
+                      />
+                    )}
+                  </For>
+                </div>
+              }
+              when={view.mode() === "magazine"}
+            >
+              <MagazineView cars={paginatedCars()} />
+            </Show>
+
+            <Pagination
+              onPageChange={setPage}
+              onPageSizeChange={onPageSizeChange}
+              page={page()}
+              pageSize={pageSize()}
+              total={feed.sorted().length}
+            />
+          </Show>
+
+          <p class="feed__shortcuts">
+            <kbd>/</kbd> search · <kbd>s</kbd> sort · <kbd>c</kbd> clear
+          </p>
+        </section>
       </Show>
     </Suspense>
-  );
-}
-
-function DealCarousel(props: { cars: Car[] }) {
-  let trackRef: HTMLDivElement | undefined;
-  const scrollBy = (dir: number) => {
-    trackRef?.scrollBy({ left: dir * 320, behavior: "smooth" });
-  };
-  return (
-    <div class="deal-carousel">
-      <div class="flex items-baseline justify-between mb-4 px-1">
-        <h2 class="deal-carousel__title">
-          Top deals <span class="deal-carousel__subtitle">lowest true cost to 200k</span>
-        </h2>
-        <span class="deal-carousel__count">{props.cars.length} deals</span>
-      </div>
-      <Show
-        fallback={<div class="deal-carousel__empty">No deals match the current filter.</div>}
-        when={props.cars.length > 0}
-      >
-        <div class="deal-carousel__viewport">
-          <button
-            aria-label="Previous"
-            class="deal-carousel__nav deal-carousel__nav--prev"
-            onClick={() => scrollBy(-1)}
-          >
-            ‹
-          </button>
-          <div class="deal-carousel__track" ref={trackRef}>
-            <For each={props.cars}>{(car, i) => <DealCard car={car} rank={i() + 1} />}</For>
-          </div>
-          <button aria-label="Next" class="deal-carousel__nav deal-carousel__nav--next" onClick={() => scrollBy(1)}>
-            ›
-          </button>
-        </div>
-      </Show>
-    </div>
-  );
-}
-
-function DealCard(props: { car: Car; rank: number }) {
-  const car = props.car;
-  const deal = getDealRating(car);
-  const img = car.image_url;
-  const tco = car.price_czk + car.avg_annual_repair_czk * 5;
-  return (
-    <A class="deal-card" classList={{ "deal-card--hot": deal.type === "snipe" }} href={`/cars/${car.id}`}>
-      <div class="deal-card__image">
-        {img ? (
-          <img alt={`${car.make} ${car.model}`} loading="lazy" src={img} />
-        ) : (
-          <div class="deal-card__img-placeholder">
-            {car.make[0]}
-            {car.model[0]}
-          </div>
-        )}
-        <span class="deal-card__rank">#{props.rank}</span>
-        <span class="deal-card__score-ring">
-          <ScoreRing score={car.longevity_score} size="sm" />
-        </span>
-      </div>
-      <div class="deal-card__body">
-        <div class="deal-card__title">
-          {car.make} {car.model}
-        </div>
-        <div class="deal-card__meta">
-          {car.year} · {fmt(car.mileage_km)} km · {car.fuel} · {car.transmission}
-        </div>
-        <div class="deal-card__metrics">
-          <div class="deal-card__metric">
-            <span class="deal-card__metric-label">Price</span>
-            <span class="deal-card__metric-value">{fmt(car.price_czk)}</span>
-          </div>
-          <div class="deal-card__metric">
-            <span class="deal-card__metric-label">TCO 5y</span>
-            <span class="deal-card__metric-value">{fmt(tco)}</span>
-          </div>
-          <div class="deal-card__metric">
-            <span class="deal-card__metric-label">Longevity</span>
-            <span class="deal-card__metric-value" style={{ color: scoreColor(car.longevity_score) }}>
-              {car.longevity_score}
-            </span>
-          </div>
-          <div class="deal-card__metric">
-            <span class="deal-card__metric-label">Repair/yr</span>
-            <span class="deal-card__metric-value">{fmt(car.avg_annual_repair_czk)}</span>
-          </div>
-        </div>
-        <div class="deal-card__price-row">
-          <span class="deal-card__price">{fmt(car.price_czk)} Kč</span>
-          <span class="deal-card__tco">~{fmt(tco)} TCO</span>
-        </div>
-        <div class="deal-card__tags">
-          <span class={`tag ${deal.badge_class}`}>{deal.label}</span>
-        </div>
-      </div>
-    </A>
-  );
-}
-
-function PresetsBar(props: { active: string; onSelect: (p: string) => void; savedCount: number }) {
-  return (
-    <div class="presets-bar">
-      <span class="presets-label">PRESETS</span>
-      <div class="presets-scroll">
-        <For each={PRESETS}>
-          {(p) => (
-            <button
-              class="preset-chip"
-              classList={{ "preset-chip--active": props.active === p.id }}
-              onClick={() => props.onSelect(p.id)}
-            >
-              <span>{p.icon}</span> {p.label}
-            </button>
-          )}
-        </For>
-      </div>
-    </div>
-  );
-}
-
-function FeedRow(props: { car: Car; rank: number; saved: boolean; onToggle: () => void }) {
-  const car = props.car;
-  const deal = getDealRating(car);
-  const badge = marketBadge(car.market?.price_vs_market_pct ?? 0);
-  const urgency = nextUrgency(car.mileage_km, car.common_failures);
-  return (
-    <A class="feed-row" href={`/cars/${car.id}`}>
-      <span class="item-rank-num">{props.rank}</span>
-      <div class="feed-row__thumb">
-        {car.image_url ? (
-          <img alt="" loading="lazy" src={car.image_url} />
-        ) : (
-          <div class="feed-row__thumb feed-row__thumb--placeholder">
-            {car.make[0]}
-            {car.model[0]}
-          </div>
-        )}
-      </div>
-      <div class="flex flex-col gap-1">
-        <span class="feed-row__title">
-          {car.make} {car.model} {car.trim ?? ""}
-        </span>
-        <span class="feed-row__meta">
-          {car.year} · {fmt(car.mileage_km)} km · {car.fuel} · {car.transmission}
-          {car.location_name ? ` · ${car.location_name}` : ""}
-        </span>
-        <div class="flex gap-1 items-center flex-wrap">
-          <span class={`tag ${deal.badge_class}`}>{deal.label}</span>
-          {urgency ? (
-            <span class={`tag ${urgency.cls}`}>
-              {urgency.part} @ {fmt(urgency.trigger_km)}
-            </span>
-          ) : null}
-          {car.timeless ? <span class="tag tag--timeless">★ TIMELESS</span> : null}
-        </div>
-      </div>
-      <div class="feed-row__stats">
-        <span class="feed-row__price">{fmt(car.price_czk)} Kč</span>
-        <span class={`badge ${badge.cls}`}>{badge.label}</span>
-        <span class="feed-row__sub" style={{ color: scoreColor(car.longevity_score) }}>
-          ♥ {car.longevity_score} · {fmt(car.avg_annual_repair_czk)}/yr
-        </span>
-      </div>
-      <button
-        aria-label={props.saved ? "Remove from picks" : "Save pick"}
-        class="btn-star-pick"
-        classList={{ "btn-star-pick--active": props.saved }}
-        onClick={(e) => {
-          e.preventDefault();
-          props.onToggle();
-        }}
-      >
-        {props.saved ? "★" : "☆"}
-      </button>
-    </A>
-  );
-}
-
-function FeedCard(props: { car: Car; rank: number; saved: boolean; onToggle: () => void }) {
-  const car = props.car;
-  const deal = getDealRating(car);
-  const badge = marketBadge(car.market?.price_vs_market_pct ?? 0);
-  const atomic = getAtomicProperties(car);
-  const tco = car.price_czk + car.avg_annual_repair_czk * 5;
-  return (
-    <A class="feed-card" href={`/cars/${car.id}`}>
-      <div class="feed-card__image">
-        {car.image_url ? (
-          <img alt="" loading="lazy" src={car.image_url} />
-        ) : (
-          <div class="feed-card__img-placeholder">
-            {car.make[0]}
-            {car.model[0]}
-          </div>
-        )}
-        <span class="feed-card__rank-badge">#{props.rank}</span>
-        <button
-          aria-label="Save pick"
-          class="btn-star-pick btn-star-pick--card"
-          classList={{ "btn-star-pick--active": props.saved }}
-          onClick={(e) => {
-            e.preventDefault();
-            props.onToggle();
-          }}
-        >
-          {props.saved ? "★" : "☆"}
-        </button>
-      </div>
-      <div class="feed-card__body">
-        <div class="feed-card__title">
-          {car.make} {car.model}
-        </div>
-        <div class="feed-card__meta">
-          {car.year} · {fmt(car.mileage_km)} km · {car.fuel}
-        </div>
-        <div class="feed-card__metrics">
-          <div class="feed-card__metric">
-            <span class="feed-card__metric-label">Price</span>
-            <span class="feed-card__metric-value">{fmt(car.price_czk)}</span>
-          </div>
-          <div class="feed-card__metric">
-            <span class="feed-card__metric-label">TCO 5y</span>
-            <span class="feed-card__metric-value">{fmt(tco)}</span>
-          </div>
-          <div class="feed-card__metric">
-            <span class="feed-card__metric-label">Longevity</span>
-            <span class="feed-card__metric-value" style={{ color: scoreColor(car.longevity_score) }}>
-              {car.longevity_score}
-            </span>
-          </div>
-          <div class="feed-card__metric">
-            <span class="feed-card__metric-label">Simplicity</span>
-            <span class="feed-card__metric-value">{atomic.simplicity_score}/10</span>
-          </div>
-        </div>
-        <div class="feed-card__price-row">
-          <span class="feed-card__price">{fmt(car.price_czk)} Kč</span>
-          <span class={`badge ${badge.cls}`}>{badge.label}</span>
-        </div>
-        <div class="feed-card__tags">
-          <span class={`tag ${deal.badge_class}`}>{deal.label}</span>
-          {car.timeless ? <span class="tag tag--timeless">★ TIMELESS</span> : null}
-        </div>
-      </div>
-    </A>
-  );
-}
-
-function ReaderRow(props: { car: Car; rank: number; saved: boolean; onToggle: () => void }) {
-  const car = props.car;
-  const deal = getDealRating(car);
-  const badge = marketBadge(car.market?.price_vs_market_pct ?? 0);
-  return (
-    <tr class="db-table__row">
-      <td>
-        <span class="item-rank-num">{props.rank}</span>
-      </td>
-      <td>
-        <A class="flex items-center gap-2" href={`/cars/${car.id}`}>
-          <span class="db-table__thumb-placeholder">
-            {car.make[0]}
-            {car.model[0]}
-          </span>
-          <span>
-            {car.make} {car.model}
-          </span>
-        </A>
-      </td>
-      <td class="font-mono text-sm">{car.year}</td>
-      <td class="font-mono text-sm">{fmt(car.mileage_km)}</td>
-      <td class="font-mono text-sm">{fmt(car.price_czk)}</td>
-      <td class="font-mono text-sm" style={{ color: scoreColor(car.longevity_score) }}>
-        {car.longevity_score}
-      </td>
-      <td class="font-mono text-sm">{fmt(car.avg_annual_repair_czk)}</td>
-      <td>
-        <span class={`badge ${badge.cls}`}>{badge.label}</span>
-      </td>
-      <td>
-        <span class={`tag ${deal.badge_class}`}>{deal.label}</span>
-      </td>
-      <td>
-        <button
-          class="btn-star-pick"
-          classList={{ "btn-star-pick--active": props.saved }}
-          onClick={(e) => {
-            e.preventDefault();
-            props.onToggle();
-          }}
-        >
-          {props.saved ? "★" : "☆"}
-        </button>
-      </td>
-    </tr>
   );
 }

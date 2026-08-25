@@ -87,16 +87,14 @@ export default function Analytics() {
                     <For each={d().common_repairs}>
                       {(r) => (
                         <div class="bar-row">
-                          <span class="bar-row__label" style={{ "font-size": "11px" }}>
-                            {r.part}
-                          </span>
+                          <span class="bar-row__label font-medium">{r.part}</span>
                           <div class="bar-row__track">
                             <div
                               class="bar-row__fill"
                               style={{ width: `${(r.frequency / maxRepair()) * 100}%`, background: "var(--warning)" }}
                             />
                           </div>
-                          <span class="bar-row__value">{r.frequency}×</span>
+                          <span class="bar-row__value font-bold">{r.frequency}×</span>
                         </div>
                       )}
                     </For>
@@ -106,7 +104,7 @@ export default function Analytics() {
 
               <section class="chapter">
                 <h2 class="chapter__title">Best value</h2>
-                <p class="text-sm text-[var(--text-secondary)] mb-3">
+                <p class="text-base text-[var(--text-secondary)] mb-4">
                   Highest longevity per Kč spent — the cars that give you the most life for your money.
                 </p>
                 <div class="db-table-container">
@@ -128,15 +126,15 @@ export default function Analytics() {
                             <td>
                               <span class="item-rank-num">{i() + 1}</span>
                             </td>
-                            <td>
+                            <td class="font-semibold text-base">
                               {b.make} {b.model}
                             </td>
-                            <td class="font-mono text-sm">{b.year}</td>
-                            <td class="font-mono text-sm">{fmt(b.price_czk)}</td>
-                            <td class="font-mono text-sm" style={{ color: scoreColor(b.longevity_score) }}>
+                            <td class="font-mono text-base">{b.year}</td>
+                            <td class="font-mono text-base font-bold">{fmt(b.price_czk)} Kč</td>
+                            <td class="font-mono text-base font-bold" style={{ color: scoreColor(b.longevity_score) }}>
                               {b.longevity_score}
                             </td>
-                            <td class="font-mono text-sm font-medium">{b.value_score}</td>
+                            <td class="font-mono text-base font-bold">{b.value_score}</td>
                           </tr>
                         )}
                       </For>

@@ -1,16 +1,23 @@
+import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import Database from "better-sqlite3";
+import { resolve } from "node:path";
+import type Database from "better-sqlite3";
 import type { Car, ListingMedia, MarketStat, RepairItem } from "../core/types";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+// better-sqlite3 is a native CJS module. Vite's ESM module runner chokes on
+// its `module.exports` (undefined in ESM scope), so we load it via
+// createRequire at runtime — never at module scope. Node's require handles
+// the CJS interop natively.
+const require = createRequire(import.meta.url);
 
-// Project root is two levels up from src/data/
-const PROJECT_ROOT = resolve(__dirname, "../..");
+// All run modes (dev, build, prerender, `npm start`) launch with cwd = project
+// root, so anchor data paths there. A __dirname-relative path breaks Nitro's
+// prerender, which bundles this file deeper than the prod/dev server and would
+// resolve `data/` to a non-existent directory.
+const PROJECT_ROOT = resolve(process.cwd());
 const DB_PATH = resolve(PROJECT_ROOT, "data", "timeless.db");
-const SCHEMA_PATH = resolve(__dirname, "schema.sql");
-const SEED_PATH = resolve(__dirname, "cars.json");
+const SCHEMA_PATH = resolve(PROJECT_ROOT, "src", "data", "schema.sql");
+const SEED_PATH = resolve(PROJECT_ROOT, "src", "data", "cars.json");
 
 // ── Category map (mirrors Database.php seed_from_json) ──
 const CATEGORY_MAP: Record<string, RepairItem["category"]> = {
@@ -83,6 +90,7 @@ let _db: Database.Database | null = null;
 
 function getDb(): Database.Database {
   if (_db) return _db;
+  const Database = require("better-sqlite3") as typeof import("better-sqlite3");
   _db = new Database(DB_PATH);
   _db.pragma("journal_mode = WAL");
   _db.pragma("foreign_keys = ON");
@@ -91,8 +99,11 @@ function getDb(): Database.Database {
   const schema = readFileSync(SCHEMA_PATH, "utf-8");
   _db.exec(schema);
 
-  migrateInventoryMetadata(_db);
+  // Seed first so migrateInventoryMetadata has cars to derive observations and
+  // listing_media from. Running migrate first would find an empty catalog and
+  // leave every car with no availability record (available_now = false).
   seedFromJSON(_db);
+  migrateInventoryMetadata(_db);
 
   return _db;
 }

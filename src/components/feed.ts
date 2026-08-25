@@ -3,11 +3,9 @@
 import { type Accessor, createMemo } from "solid-js";
 import { dealScore, filterCars, sortCars } from "~/core";
 import type { Car, FilterParams } from "~/core/types";
-import { usePicks } from "~/store/picks";
+import { useGarage } from "~/store/garage";
 
 export type SortKey = "deal" | "longevity" | "price" | "value" | "mileage" | "year" | "repair" | "newest";
-
-export type ViewMode = "list" | "gallery" | "reader";
 
 export interface FeedState {
   cars: Car[];
@@ -40,12 +38,12 @@ export function createFeed(
   sortKey: () => SortKey,
   sortDir: () => "asc" | "desc",
 ): FeedState {
-  const { picks } = usePicks();
+  const { garage } = useGarage();
 
   const filtered = createMemo(() => {
     const f = { ...filter() };
-    // The "saved" preset reads the picked ids directly.
-    if (f.preset === "saved") f.saved_ids = picks();
+    // The "saved" preset reads the garage — every car the user is tracking.
+    if (f.preset === "saved") f.saved_ids = Object.keys(garage());
     return filterCars(cars(), f);
   });
 
@@ -53,7 +51,7 @@ export function createFeed(
 
   const topDeals = createMemo(() => {
     const f = { ...filter() };
-    if (f.preset === "saved") f.saved_ids = picks();
+    if (f.preset === "saved") f.saved_ids = Object.keys(garage());
     const base = filterCars(cars(), f);
     return [...base].sort((a, b) => dealScore(a) - dealScore(b)).slice(0, 12);
   });

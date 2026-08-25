@@ -2,85 +2,77 @@
 // Critical-path smoke tests. These lock in the behaviors the other agent and I
 // must not regress while fixing the frontend. Each test is independent and
 // starts from a clean localStorage so picks/state never leak between tests.
-
-const APP = "http://localhost:3004";
+// All visits use relative paths so the baseUrl (cypress.config.ts) governs the
+// target host/port — keeps the suite portable across dev-server ports.
+//
+// Home surface (image-forward gallery): .feed__grid > .listing-card, .combobox
+// (search + presets), .select (sort). Detail / analytics / theme / picks are
+// stable across the feed rewrite.
 
 describe("Timeless — critical paths", () => {
   beforeEach(() => {
     cy.clearLocalStorage();
   });
 
-  it("home: hero, stats proof, and deal carousel render", () => {
-    cy.visit(APP);
-    cy.contains("h1", "Know the car you buy.").should("be.visible");
-    cy.get(".hero-proof").within(() => {
-      cy.contains("cars tracked").should("exist");
-      cy.contains("avg price").should("exist");
-      cy.contains("avg longevity").should("exist");
-    });
-    cy.get(".deal-card").should("have.length.greaterThan", 0);
+  it("home: header, search combobox, and listing grid render", () => {
+    cy.visit("/");
+    cy.contains("h1", "Timeless").should("be.visible");
+    cy.get(".combobox__input").should("exist");
+    cy.get(".feed__grid .listing-card").should("have.length.greaterThan", 10);
   });
 
-  it("home: feed renders rows and shows a result count", () => {
-    cy.visit(APP);
-    cy.get(".feed-row").should("have.length.greaterThan", 10);
-    cy.contains("results").should("match", /\d+ results/);
+  it("home: result count reflects the feed", () => {
+    cy.visit("/");
+    // Solid hydration fragments the text node around comments, so a regex match
+    // on the whole text fails — assert on the digit + keyword parts instead.
+    cy.get(".feed__count").should("contain", "result");
+    cy.get(".feed__count")
+      .invoke("text")
+      .then((t) => expect(t.trim().match(/^\d+ results?$/)).to.not.be.null);
   });
 
-  it("home: view-mode switch list -> gallery -> reader", () => {
-    cy.visit(APP);
-    // default list
-    cy.get(".feed-list .feed-row").should("have.length.greaterThan", 0);
-
-    cy.get(".mode-btn").contains("Gallery").click();
-    cy.get(".feed-grid .feed-card").should("have.length.greaterThan", 0);
-    cy.get(".feed-list").should("not.exist");
-
-    cy.get(".mode-btn").contains("Reader").click();
-    cy.get(".db-table").should("be.visible");
-    cy.get(".db-table .db-table__row").should("have.length.greaterThan", 0);
-  });
-
-  it("home: command bar focuses on ⌘K and filters presets", () => {
-    cy.visit(APP);
-    cy.get("body").type("{ctrl}k");
-    cy.get(".command-bar__input").should("be.focused");
-    cy.get(".command-bar__list .command-bar__item").should("have.length.greaterThan", 0);
-
-    // fire the first preset from the list, feed should still render
-    cy.get(".command-bar__list .command-bar__item").first().click();
-    cy.get(".feed-row").should("have.length.greaterThan", 0);
-  });
-
-  it("home: make filter narrows the feed", () => {
-    cy.visit(APP);
-    cy.get(".feed-row").then(($rows) => {
-      const before = $rows.length;
-      cy.get(".feed-filters__row select").first().select("BMW");
-      cy.get(".feed-row").should("have.length.lessThan", before);
-      cy.get(".feed-row").first().contains("BMW");
+  it("home: combobox search filters the grid live", () => {
+    cy.visit("/");
+    cy.get(".feed__grid .listing-card").then(($cards) => {
+      const before = $cards.length;
+      cy.get(".combobox__input").focus().type("Škoda");
+      cy.get(".feed__grid .listing-card").should("have.length.lessThan", before);
     });
   });
 
-  it("home: search box filters the feed live", () => {
-    cy.visit(APP);
-    cy.get(".feed-row").then(($rows) => {
-      const before = $rows.length;
-      cy.get(".command-bar__input").focus().type("Škoda");
-      cy.get(".feed-row").should("have.length.lessThan", before);
-      cy.get(".feed-row").first().contains(/Škoda|Skoda/);
+  it("home: combobox preset select filters the grid", () => {
+    cy.visit("/");
+    cy.get(".feed__grid .listing-card").then(($cards) => {
+      const before = $cards.length;
+      cy.get(".combobox__input").focus().type("Bulletproof");
+      cy.get(".combobox__item").first().click({ force: true });
+      cy.get(".feed__grid .listing-card").should("have.length.lessThan", before);
+      cy.get(".feed__grid .listing-card").should("have.length.greaterThan", 0);
     });
+  });
+
+  it("home: sort Select changes ordering", () => {
+    cy.visit("/");
+    cy.get(".feed__grid .listing-card")
+      .first()
+      .then(($first) => {
+        const firstName = $first.find(".listing-card__title").text();
+        cy.get(".select__trigger").click();
+        cy.get('.select__item[item-value="price"]').click({ force: true });
+        cy.get(".feed__dir").click(); // flip to desc to guarantee a change
+        cy.get(".feed__grid .listing-card .listing-card__title").first().should("not.have.text", firstName);
+      });
   });
 
   it("home: theme toggle flips data-theme on <html>", () => {
-    cy.visit(APP);
+    cy.visit("/");
     cy.get("html").should("have.attr", "data-theme", "dark");
     cy.get(".theme-toggle").click();
     cy.get("html").should("have.attr", "data-theme", "light");
   });
 
   it("detail: loads a car with projection, failures, similar", () => {
-    cy.visit(`${APP}/cars/1`);
+    cy.visit("/cars/toyota-land-cruiser-2004-prime");
     cy.get(".detail-hero img, .detail-hero svg").should("exist");
     cy.get(".detail-stats .detail-stat").should("have.length.greaterThan", 0);
     cy.contains("Common failures").should("exist");
@@ -91,23 +83,22 @@ describe("Timeless — critical paths", () => {
   });
 
   it("detail: annual-km input updates the projection", () => {
-    cy.visit(`${APP}/cars/1`);
+    cy.visit("/cars/toyota-land-cruiser-2004-prime");
     cy.contains("Year 1").should("exist");
     cy.get(".annual-km-input").clear().type("30000");
-    // projection recompute changes the year the first failure lands in
     cy.get(".timeline__year").should("contain", "Year");
   });
 
   it("detail: save pick toggles and persists across reload", () => {
-    cy.visit(`${APP}/cars/1`);
-    cy.get(".btn-apply").contains("Save pick").click();
-    cy.get(".btn-apply").contains("Saved");
+    cy.visit("/cars/toyota-land-cruiser-2004-prime");
+    cy.get('[data-cy="save-pick"]').should("be.visible").click();
+    cy.get('[data-cy="save-pick"]').should("contain", "Saved");
     cy.reload();
-    cy.get(".btn-apply").contains("Saved");
+    cy.get('[data-cy="save-pick"]').should("contain", "Saved");
   });
 
   it("analytics: renders overview cards, bar charts, and best-value table", () => {
-    cy.visit(`${APP}/analytics`);
+    cy.visit("/analytics");
     cy.contains("h1", "Market analytics").should("be.visible");
     cy.get(".analytics-card").should("have.length.greaterThan", 0);
     cy.get(".bar-row").should("have.length.greaterThan", 0);
@@ -115,12 +106,12 @@ describe("Timeless — critical paths", () => {
   });
 
   it("navigation: header links route to each section", () => {
-    cy.visit(APP);
+    cy.visit("/");
     cy.get(".site-nav").contains("Analytics").click();
     cy.contains("h1", "Market analytics").should("be.visible");
     cy.get(".site-nav").contains("Methodology").click();
     cy.contains("h1", "Methodology").should("be.visible");
     cy.get(".site-nav").contains("Feed").click();
-    cy.contains("h1", "Know the car you buy.").should("be.visible");
+    cy.contains("h1", "Timeless").should("be.visible");
   });
 });

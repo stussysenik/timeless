@@ -1,14 +1,14 @@
-import { B as resetErrorBoundaries, C as catchError, E as createContext, F as lazy, G as untrack, H as sharedConfig, I as mergeProps, K as useContext, L as on, M as createSignal, N as createUniqueId, O as createMemo, P as getOwner, R as onCleanup, S as batch, T as createComponent, V as runWithOwner, W as startTransition, _ as useAssets, a as escape, b as Show, d as ssr, f as ssrAttribute, i as NoHydration, j as createRoot, k as createRenderEffect, l as renderToStream, m as ssrHydrationKey, n as Hydration, o as getRequestEvent, p as ssrElement, r as HydrationScript, t as provideRequestEvent, u as renderToString, v as ErrorBoundary, w as children, x as Suspense, z as onMount } from "../_libs/solid-js.mjs";
+import { C as mergeProps, D as resetErrorBoundaries, E as onMount, M as untrack, N as useContext, O as runWithOwner, S as lazy, T as onCleanup, b as createUniqueId, c as Suspense, d as children, f as createComponent, g as createRenderEffect, h as createMemo, i as ErrorBoundary, j as startTransition, k as sharedConfig, l as batch, p as createContext, s as Show, u as catchError, v as createRoot, w as on, x as getOwner, y as createSignal } from "../_libs/@zag-js/solid+[...].mjs";
 import { a as toCrossJSONStream, i as fromCrossJSON, t as Feature } from "../_libs/seroval.mjs";
 import { a as FormDataPlugin, c as RequestPlugin, d as URLSearchParamsPlugin, i as EventPlugin, l as ResponsePlugin, n as CustomEventPlugin, o as HeadersPlugin, r as DOMExceptionPlugin, s as ReadableStreamPlugin, t as AbortSignalPlugin, u as URLPlugin } from "../_libs/seroval-plugins.mjs";
+import { a as NoHydration, d as renderToString, f as ssr, h as ssrHydrationKey, i as HydrationScript, m as ssrElement, o as escape, p as ssrAttribute, r as Hydration, s as getRequestEvent, t as provideRequestEvent, u as renderToStream, v as useAssets } from "../_libs/solid-js.mjs";
 import { t as join } from "../_libs/pathe.mjs";
 import { t as createRouter } from "../_libs/radix3.mjs";
 import "../_libs/terracotta.mjs";
 import { i as findRoute, n as addRoute, r as createRouter$1, t as NullProtoObj } from "../_libs/rou3.mjs";
 import { n as FastURL, t as NodeResponse } from "../_libs/srvx.mjs";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import Database from "better-sqlite3";
 //#region \0rolldown/runtime.js
 var __defProp$1 = Object.defineProperty;
@@ -24,15 +24,19 @@ var __exportAll$1 = (all, no_symbols) => {
 //#endregion
 //#region node_modules/.nitro/vite/services/ssr/index.js
 var ssr_exports = /* @__PURE__ */ __exportAll$1({
-	a: () => useParams,
-	c: () => normalizePath,
+	a: () => seedShops,
+	c: () => useHref,
+	d: () => useResolvedPath,
 	default: () => entry_server_default,
-	i: () => useLocation,
+	f: () => normalizePath,
+	i: () => loadShops,
+	l: () => useLocation,
 	n: () => fetchCars,
-	o: () => useResolvedPath,
-	r: () => useHref,
-	s: () => useSearchParams,
-	t: () => fetchAnalytics
+	o: () => shopPhotoUrl,
+	r: () => fetchShops,
+	s: () => loadCars,
+	t: () => fetchAnalytics,
+	u: () => useParams
 });
 var __defProp = Object.defineProperty;
 var __exportAll = (all, no_symbols) => {
@@ -45,23 +49,45 @@ var __exportAll = (all, no_symbols) => {
 	return target;
 };
 var clientViteManifest = {
-	"_components-BRd7pxLw.js": {
-		"file": "_build/assets/components-BRd7pxLw.js",
+	"_ScoreRing-DFxffp_E.js": {
+		"file": "_build/assets/ScoreRing-DFxffp_E.js",
+		"name": "ScoreRing",
+		"imports": ["_web-CrSTe0ot.js", "_server-7p5gp8ni.js"]
+	},
+	"_components-BsZpZUIV.js": {
+		"file": "_build/assets/components-BsZpZUIV.js",
 		"name": "components",
-		"imports": ["_web-D8AaPdFK.js", "_routing-zC5GQuW0.js"]
+		"imports": ["_web-CrSTe0ot.js", "_routing-CfEF8x_5.js"]
 	},
-	"_picks-CALv8cGS.js": {
-		"file": "_build/assets/picks-CALv8cGS.js",
-		"name": "picks",
-		"imports": ["_web-D8AaPdFK.js", "_server-Vw1TvRbu.js"]
+	"_core-BK1d-RPn.js": {
+		"file": "_build/assets/core-BK1d-RPn.js",
+		"name": "core"
 	},
-	"_routing-zC5GQuW0.js": {
-		"file": "_build/assets/routing-zC5GQuW0.js",
+	"_deals-DhKwr1MX.js": {
+		"file": "_build/assets/deals-DhKwr1MX.js",
+		"name": "deals",
+		"imports": ["_filter-CxjVQ1Iu.js"]
+	},
+	"_filter-CxjVQ1Iu.js": {
+		"file": "_build/assets/filter-CxjVQ1Iu.js",
+		"name": "filter"
+	},
+	"_garage-BwMhEIWG.js": {
+		"file": "_build/assets/garage-BwMhEIWG.js",
+		"name": "garage",
+		"imports": ["_web-CrSTe0ot.js"]
+	},
+	"_lib-gByy9YpT.js": {
+		"file": "_build/assets/lib-gByy9YpT.js",
+		"name": "lib"
+	},
+	"_routing-CfEF8x_5.js": {
+		"file": "_build/assets/routing-CfEF8x_5.js",
 		"name": "routing",
-		"imports": ["_web-D8AaPdFK.js"]
+		"imports": ["_web-CrSTe0ot.js"]
 	},
-	"_server-Vw1TvRbu.js": {
-		"file": "_build/assets/server-Vw1TvRbu.js",
+	"_server-7p5gp8ni.js": {
+		"file": "_build/assets/server-7p5gp8ni.js",
 		"name": "server",
 		"imports": ["_shared-5rcBj3DP.js"]
 	},
@@ -69,98 +95,169 @@ var clientViteManifest = {
 		"file": "_build/assets/shared-5rcBj3DP.js",
 		"name": "shared"
 	},
-	"_web-D8AaPdFK.js": {
-		"file": "_build/assets/web-D8AaPdFK.js",
+	"_shops-CMk3ku8L.js": {
+		"file": "_build/assets/shops-CMk3ku8L.js",
+		"name": "shops",
+		"imports": ["_lib-gByy9YpT.js"]
+	},
+	"_sort-CBENWIhW.js": {
+		"file": "_build/assets/sort-CBENWIhW.js",
+		"name": "sort",
+		"imports": ["_filter-CxjVQ1Iu.js"]
+	},
+	"_web-CrSTe0ot.js": {
+		"file": "_build/assets/web-CrSTe0ot.js",
 		"name": "web"
 	},
 	"src/entry-client.tsx": {
-		"file": "_build/assets/entry-client-Dyisfpjs.js",
+		"file": "_build/assets/entry-client-CbP5pDiB.js",
 		"name": "entry-client",
 		"src": "src/entry-client.tsx",
 		"isEntry": true,
 		"imports": [
-			"_web-D8AaPdFK.js",
-			"_routing-zC5GQuW0.js",
+			"_web-CrSTe0ot.js",
+			"_routing-CfEF8x_5.js",
 			"_shared-5rcBj3DP.js"
 		],
 		"dynamicImports": [
+			"src/routes/activity.tsx?pick=default&pick=$css&lang.tsx",
 			"src/routes/faq.tsx?pick=default&pick=$css&lang.tsx",
+			"src/routes/garage.tsx?pick=default&pick=$css&lang.tsx",
 			"src/routes/index.tsx?pick=default&pick=$css&lang.tsx",
 			"src/routes/methodology.tsx?pick=default&pick=$css&lang.tsx",
 			"src/routes/privacy.tsx?pick=default&pick=$css&lang.tsx",
 			"src/routes/terms.tsx?pick=default&pick=$css&lang.tsx",
 			"src/routes/analytics/index.tsx?pick=default&pick=$css&lang.tsx",
-			"src/routes/cars/[id].tsx?pick=default&pick=$css&lang.tsx"
+			"src/routes/cars/[id].tsx?pick=default&pick=$css&lang.tsx",
+			"src/routes/api/cars/index.ts?pick=GET&pick=default&pick=$css&lang.ts",
+			"src/routes/api/shops/index.ts?pick=GET&pick=default&pick=$css&lang.ts",
+			"src/routes/api/shops/photo.ts?pick=GET&pick=default&pick=$css&lang.ts"
 		],
-		"css": ["_build/assets/entry-client-Ce_y_OXm.css"]
+		"css": ["_build/assets/entry-client-DTCvGVQR.css"]
+	},
+	"src/routes/activity.tsx?pick=default&pick=$css&lang.tsx": {
+		"file": "_build/assets/activity-ClffY-Cz.js",
+		"name": "activity",
+		"src": "src/routes/activity.tsx?pick=default&pick=$css&lang.tsx",
+		"isEntry": true,
+		"imports": [
+			"_web-CrSTe0ot.js",
+			"_server-7p5gp8ni.js",
+			"_core-BK1d-RPn.js",
+			"_garage-BwMhEIWG.js"
+		]
 	},
 	"src/routes/analytics/index.tsx?pick=default&pick=$css&lang.tsx": {
-		"file": "_build/assets/index-Sc-Jt3uN.js",
+		"file": "_build/assets/index-0r3bc9g5.js",
 		"name": "index",
 		"src": "src/routes/analytics/index.tsx?pick=default&pick=$css&lang.tsx",
 		"isEntry": true,
-		"imports": ["_web-D8AaPdFK.js", "_server-Vw1TvRbu.js"],
-		"css": ["_build/assets/index-CO4MdNUb.css"]
+		"imports": ["_web-CrSTe0ot.js", "_server-7p5gp8ni.js"],
+		"css": ["_build/assets/index-6TGjBvUw.css"]
+	},
+	"src/routes/api/cars/index.ts?pick=GET&pick=default&pick=$css&lang.ts": {
+		"file": "_build/assets/index-o06WV8Au.js",
+		"name": "index",
+		"src": "src/routes/api/cars/index.ts?pick=GET&pick=default&pick=$css&lang.ts",
+		"isEntry": true,
+		"imports": [
+			"_lib-gByy9YpT.js",
+			"_filter-CxjVQ1Iu.js",
+			"_sort-CBENWIhW.js"
+		]
+	},
+	"src/routes/api/shops/index.ts?pick=GET&pick=default&pick=$css&lang.ts": {
+		"file": "_build/assets/index-C7xjvI7R.js",
+		"name": "index",
+		"src": "src/routes/api/shops/index.ts?pick=GET&pick=default&pick=$css&lang.ts",
+		"isEntry": true,
+		"imports": ["_lib-gByy9YpT.js", "_shops-CMk3ku8L.js"]
+	},
+	"src/routes/api/shops/photo.ts?pick=GET&pick=default&pick=$css&lang.ts": {
+		"file": "_build/assets/photo-3DBzHClR.js",
+		"name": "photo",
+		"src": "src/routes/api/shops/photo.ts?pick=GET&pick=default&pick=$css&lang.ts",
+		"isEntry": true,
+		"imports": ["_lib-gByy9YpT.js", "_shops-CMk3ku8L.js"]
 	},
 	"src/routes/cars/[id].tsx?pick=default&pick=$css&lang.tsx": {
-		"file": "_build/assets/_id_-BPZO4z0l.js",
+		"file": "_build/assets/_id_-WetDX34u.js",
 		"name": "_id_",
 		"src": "src/routes/cars/[id].tsx?pick=default&pick=$css&lang.tsx",
 		"isEntry": true,
 		"imports": [
-			"_web-D8AaPdFK.js",
-			"_routing-zC5GQuW0.js",
-			"_components-BRd7pxLw.js",
-			"_server-Vw1TvRbu.js",
-			"_picks-CALv8cGS.js"
+			"_web-CrSTe0ot.js",
+			"_routing-CfEF8x_5.js",
+			"_components-BsZpZUIV.js",
+			"_filter-CxjVQ1Iu.js",
+			"_deals-DhKwr1MX.js",
+			"_server-7p5gp8ni.js",
+			"_core-BK1d-RPn.js",
+			"_garage-BwMhEIWG.js",
+			"_ScoreRing-DFxffp_E.js"
 		],
-		"css": ["_build/assets/_id_-CFd9UC8r.css"]
+		"css": ["_build/assets/_id_-S1epNvB6.css"]
 	},
 	"src/routes/faq.tsx?pick=default&pick=$css&lang.tsx": {
-		"file": "_build/assets/faq-DBV0C5ED.js",
+		"file": "_build/assets/faq-DCcGwoJH.js",
 		"name": "faq",
 		"src": "src/routes/faq.tsx?pick=default&pick=$css&lang.tsx",
 		"isEntry": true,
-		"imports": ["_web-D8AaPdFK.js", "_components-BRd7pxLw.js"],
-		"css": ["_build/assets/faq-DdKp3Eep.css"]
+		"imports": ["_web-CrSTe0ot.js", "_components-BsZpZUIV.js"],
+		"css": ["_build/assets/faq-D_iVnJUW.css"]
+	},
+	"src/routes/garage.tsx?pick=default&pick=$css&lang.tsx": {
+		"file": "_build/assets/garage-C-05sMJA.js",
+		"name": "garage",
+		"src": "src/routes/garage.tsx?pick=default&pick=$css&lang.tsx",
+		"isEntry": true,
+		"imports": [
+			"_web-CrSTe0ot.js",
+			"_server-7p5gp8ni.js",
+			"_core-BK1d-RPn.js",
+			"_garage-BwMhEIWG.js",
+			"_ScoreRing-DFxffp_E.js"
+		]
 	},
 	"src/routes/index.tsx?pick=default&pick=$css&lang.tsx": {
-		"file": "_build/assets/index-BV7d1BVh.js",
+		"file": "_build/assets/index-CKUwXGZZ.js",
 		"name": "index",
 		"src": "src/routes/index.tsx?pick=default&pick=$css&lang.tsx",
 		"isEntry": true,
 		"imports": [
-			"_web-D8AaPdFK.js",
-			"_routing-zC5GQuW0.js",
-			"_components-BRd7pxLw.js",
-			"_server-Vw1TvRbu.js",
-			"_picks-CALv8cGS.js"
+			"_web-CrSTe0ot.js",
+			"_filter-CxjVQ1Iu.js",
+			"_deals-DhKwr1MX.js",
+			"_server-7p5gp8ni.js",
+			"_sort-CBENWIhW.js",
+			"_garage-BwMhEIWG.js",
+			"_ScoreRing-DFxffp_E.js"
 		],
-		"css": ["_build/assets/index-DaWB3ULf.css"]
+		"css": ["_build/assets/index-FpqPF6Nm.css"]
 	},
 	"src/routes/methodology.tsx?pick=default&pick=$css&lang.tsx": {
-		"file": "_build/assets/methodology-DTAWnyGM.js",
+		"file": "_build/assets/methodology-ZAQuFYWL.js",
 		"name": "methodology",
 		"src": "src/routes/methodology.tsx?pick=default&pick=$css&lang.tsx",
 		"isEntry": true,
-		"imports": ["_web-D8AaPdFK.js", "_components-BRd7pxLw.js"],
-		"css": ["_build/assets/methodology-DU5ESLAA.css"]
+		"imports": ["_web-CrSTe0ot.js", "_components-BsZpZUIV.js"],
+		"css": ["_build/assets/methodology-8UXxrtkX.css"]
 	},
 	"src/routes/privacy.tsx?pick=default&pick=$css&lang.tsx": {
-		"file": "_build/assets/privacy-D3YuZEiP.js",
+		"file": "_build/assets/privacy-DrJWOKjd.js",
 		"name": "privacy",
 		"src": "src/routes/privacy.tsx?pick=default&pick=$css&lang.tsx",
 		"isEntry": true,
-		"imports": ["_web-D8AaPdFK.js"],
-		"css": ["_build/assets/privacy-BGP71rMh.css"]
+		"imports": ["_web-CrSTe0ot.js"],
+		"css": ["_build/assets/privacy-CJtO-pcv.css"]
 	},
 	"src/routes/terms.tsx?pick=default&pick=$css&lang.tsx": {
-		"file": "_build/assets/terms-B5sPFRTR.js",
+		"file": "_build/assets/terms-BZOZYMS7.js",
 		"name": "terms",
 		"src": "src/routes/terms.tsx?pick=default&pick=$css&lang.tsx",
 		"isEntry": true,
-		"imports": ["_web-D8AaPdFK.js"],
-		"css": ["_build/assets/privacy-BGP71rMh.css"]
+		"imports": ["_web-CrSTe0ot.js"],
+		"css": ["_build/assets/privacy-CJtO-pcv.css"]
 	}
 };
 function getSsrProdManifest() {
@@ -530,20 +627,6 @@ function createMemoObject(fn) {
 		}
 	});
 }
-function mergeSearchString(search, params) {
-	const merged = new URLSearchParams(search);
-	Object.entries(params).forEach(([key, value]) => {
-		if (value == null || value === "" || value instanceof Array && !value.length) merged.delete(key);
-		else if (value instanceof Array) {
-			merged.delete(key);
-			value.forEach((v) => {
-				merged.append(key, String(v));
-			});
-		} else merged.set(key, String(value));
-	});
-	const s = merged.toString();
-	return s ? `?${s}` : "";
-}
 function expandOptionals(pattern) {
 	let match = /(\/?\:[^\/]+)\?/.exec(pattern);
 	if (!match) return [pattern];
@@ -574,26 +657,6 @@ var useHref = (to) => {
 	});
 };
 /**
-* Retrieves method to do navigation. The method accepts a path to navigate to and an optional object with the following options:
-*
-* - resolve (*boolean*, default `true`): resolve the path against the current route
-* - replace (*boolean*, default `false`): replace the history entry
-* - scroll (*boolean*, default `true`): scroll to top after navigation
-* - state (*any*, default `undefined`): pass custom state to `location.state`
-*
-* **Note**: The state is serialized using the structured clone algorithm which does not support all object types.
-*
-* @example
-* ```js
-* const navigate = useNavigate();
-*
-* if (unauthorized) {
-*   navigate("/login", { replace: true });
-* }
-* ```
-*/
-var useNavigate = () => useRouter().navigatorFactory();
-/**
 * Retrieves reactive `location` object useful for getting things like `pathname`.
 *
 * @example
@@ -616,53 +679,6 @@ var useLocation = () => useRouter().location;
 * ```
 */
 var useParams = () => useRouter().params;
-/**
-* Retrieves a tuple containing a reactive object to read the current location's query parameters and a method to update them.
-* The object is a proxy so you must access properties to subscribe to reactive updates.
-* **Note** that values will be strings and property names will retain their casing.
-*
-* The setter method accepts an object whose entries will be merged into the current query string.
-* Values `''`, `undefined` and `null` will remove the key from the resulting query string.
-* Updates will behave just like a navigation and the setter accepts the same optional second parameter as `navigate` and auto-scrolling is disabled by default.
-*
-* @examples
-* ```js
-* const [searchParams, setSearchParams] = useSearchParams();
-*
-* return (
-*   <div>
-*     <span>Page: {searchParams.page}</span>
-*     <button
-*       onClick={() =>
-*         setSearchParams({ page: (parseInt(searchParams.page) || 0) + 1 })
-*       }
-*     >
-*       Next Page
-*     </button>
-*   </div>
-* );
-* ```
-*/
-var useSearchParams = () => {
-	const router = useRouter();
-	const location = router.location;
-	const navigate = useNavigate();
-	const setSearchParams = (params, options) => {
-		const to = untrack(() => {
-			const pending = router.pendingTarget && new URL(router.pendingTarget.value, "http://sr");
-			const pathname = pending ? pending.pathname : location.pathname;
-			const search = pending ? pending.search : location.search;
-			const hash = pending ? pending.hash : location.hash;
-			return pathname + mergeSearchString(search, params) + hash;
-		});
-		navigate(to, {
-			scroll: false,
-			resolve: false,
-			...options
-		});
-	};
-	return [location.query, setSearchParams];
-};
 var encodeSegment = (s) => encodeURIComponent(s).replace(/%(2B|40|3A|24|26|2C|3B|3D)/g, (m) => decodeURIComponent(m));
 function createRoutes$1(routeDef, base = "") {
 	const { component, preload, load, children, info } = routeDef;
@@ -1109,18 +1125,36 @@ var solid_start_routes_default = [
 	{
 		"page": true,
 		"$component": {
+			"src": "src/routes/activity.tsx?pick=default&pick=$css&lang.tsx",
+			"build": () => import("./activity-rn3FMKUS.mjs"),
+			"import": () => import("./activity-rn3FMKUS.mjs")
+		},
+		"path": "/activity"
+	},
+	{
+		"page": true,
+		"$component": {
 			"src": "src/routes/faq.tsx?pick=default&pick=$css&lang.tsx",
-			"build": () => import("./faq-BvPogjte.mjs"),
-			"import": () => import("./faq-BvPogjte.mjs")
+			"build": () => import("./faq-Doi6leJI.mjs"),
+			"import": () => import("./faq-Doi6leJI.mjs")
 		},
 		"path": "/faq"
 	},
 	{
 		"page": true,
 		"$component": {
+			"src": "src/routes/garage.tsx?pick=default&pick=$css&lang.tsx",
+			"build": () => import("./garage-BjBloVea.mjs"),
+			"import": () => import("./garage-BjBloVea.mjs")
+		},
+		"path": "/garage"
+	},
+	{
+		"page": true,
+		"$component": {
 			"src": "src/routes/index.tsx?pick=default&pick=$css&lang.tsx",
-			"build": () => import("./index-CuZZBPVo.mjs"),
-			"import": () => import("./index-CuZZBPVo.mjs")
+			"build": () => import("./index-DZc9eOZ0.mjs"),
+			"import": () => import("./index-DZc9eOZ0.mjs")
 		},
 		"path": "/"
 	},
@@ -1128,8 +1162,8 @@ var solid_start_routes_default = [
 		"page": true,
 		"$component": {
 			"src": "src/routes/methodology.tsx?pick=default&pick=$css&lang.tsx",
-			"build": () => import("./methodology-BzGPFCkj.mjs"),
-			"import": () => import("./methodology-BzGPFCkj.mjs")
+			"build": () => import("./methodology-DWgf7MHm.mjs"),
+			"import": () => import("./methodology-DWgf7MHm.mjs")
 		},
 		"path": "/methodology"
 	},
@@ -1137,8 +1171,8 @@ var solid_start_routes_default = [
 		"page": true,
 		"$component": {
 			"src": "src/routes/privacy.tsx?pick=default&pick=$css&lang.tsx",
-			"build": () => import("./privacy-PhKeYUMm.mjs"),
-			"import": () => import("./privacy-PhKeYUMm.mjs")
+			"build": () => import("./privacy-BySZMMcw.mjs"),
+			"import": () => import("./privacy-BySZMMcw.mjs")
 		},
 		"path": "/privacy"
 	},
@@ -1146,8 +1180,8 @@ var solid_start_routes_default = [
 		"page": true,
 		"$component": {
 			"src": "src/routes/terms.tsx?pick=default&pick=$css&lang.tsx",
-			"build": () => import("./terms-m_VqQhMO.mjs"),
-			"import": () => import("./terms-m_VqQhMO.mjs")
+			"build": () => import("./terms-6q0YJMWU.mjs"),
+			"import": () => import("./terms-6q0YJMWU.mjs")
 		},
 		"path": "/terms"
 	},
@@ -1155,8 +1189,8 @@ var solid_start_routes_default = [
 		"page": true,
 		"$component": {
 			"src": "src/routes/analytics/index.tsx?pick=default&pick=$css&lang.tsx",
-			"build": () => import("./index-Dm_aY_JH.mjs"),
-			"import": () => import("./index-Dm_aY_JH.mjs")
+			"build": () => import("./index-C3SuYmJ_.mjs"),
+			"import": () => import("./index-C3SuYmJ_.mjs")
 		},
 		"path": "/analytics/"
 	},
@@ -1164,10 +1198,86 @@ var solid_start_routes_default = [
 		"page": true,
 		"$component": {
 			"src": "src/routes/cars/[id].tsx?pick=default&pick=$css&lang.tsx",
-			"build": () => import("../_id_-Cr98RmNk.mjs"),
-			"import": () => import("../_id_-Cr98RmNk.mjs")
+			"build": () => import("../_id_-BF4KUQhr.mjs"),
+			"import": () => import("../_id_-BF4KUQhr.mjs")
 		},
 		"path": "/cars/:id"
+	},
+	{
+		"page": true,
+		"$component": {
+			"src": "src/routes/api/cars/index.ts?pick=default&pick=$css&lang.ts",
+			"build": () => import("./index-CJZvz0R7.mjs"),
+			"import": () => import("./index-CJZvz0R7.mjs")
+		},
+		"$GET": {
+			"src": "src/routes/api/cars/index.ts?pick=GET&lang.ts",
+			"build": () => import("./index-Dt0CyLNQ.mjs"),
+			"import": () => import("./index-Dt0CyLNQ.mjs")
+		},
+		"$HEAD": {
+			"src": "src/routes/api/cars/index.ts?pick=GET&lang.ts",
+			"build": () => import("./index-Dt0CyLNQ.mjs"),
+			"import": () => import("./index-Dt0CyLNQ.mjs")
+		},
+		"path": "/api/cars/"
+	},
+	{
+		"page": true,
+		"$component": {
+			"src": "src/routes/api/shops/index.ts?pick=default&pick=$css&lang.ts",
+			"build": () => import("./index-Dzc5K5o7.mjs"),
+			"import": () => import("./index-Dzc5K5o7.mjs")
+		},
+		"$GET": {
+			"src": "src/routes/api/shops/index.ts?pick=GET&lang.ts",
+			"build": () => import("./index-BqmDnmsU.mjs"),
+			"import": () => import("./index-BqmDnmsU.mjs")
+		},
+		"$HEAD": {
+			"src": "src/routes/api/shops/index.ts?pick=GET&lang.ts",
+			"build": () => import("./index-BqmDnmsU.mjs"),
+			"import": () => import("./index-BqmDnmsU.mjs")
+		},
+		"path": "/api/shops/"
+	},
+	{
+		"page": true,
+		"$component": {
+			"src": "src/routes/api/shops/photo.ts?pick=default&pick=$css&lang.ts",
+			"build": () => import("./photo-B-PdwJFr.mjs"),
+			"import": () => import("./photo-B-PdwJFr.mjs")
+		},
+		"$GET": {
+			"src": "src/routes/api/shops/photo.ts?pick=GET&lang.ts",
+			"build": () => import("./photo-BZ4z57Wf.mjs"),
+			"import": () => import("./photo-BZ4z57Wf.mjs")
+		},
+		"$HEAD": {
+			"src": "src/routes/api/shops/photo.ts?pick=GET&lang.ts",
+			"build": () => import("./photo-BZ4z57Wf.mjs"),
+			"import": () => import("./photo-BZ4z57Wf.mjs")
+		},
+		"path": "/api/shops/photo"
+	},
+	{
+		"page": false,
+		"$POST": {
+			"src": "src/routes/api/shops/seed.ts?pick=POST&lang.ts",
+			"build": () => import("./seed-DBlFQ51K.mjs"),
+			"import": () => import("./seed-DBlFQ51K.mjs")
+		},
+		"$GET": {
+			"src": "src/routes/api/shops/seed.ts?pick=GET&lang.ts",
+			"build": () => import("./seed-jY9L0dol.mjs"),
+			"import": () => import("./seed-jY9L0dol.mjs")
+		},
+		"$HEAD": {
+			"src": "src/routes/api/shops/seed.ts?pick=GET&lang.ts",
+			"build": () => import("./seed-jY9L0dol.mjs"),
+			"import": () => import("./seed-jY9L0dol.mjs")
+		},
+		"path": "/api/shops/seed"
 	}
 ];
 var pageRoutes = defineRoutes(solid_start_routes_default.filter((o) => o.page));
@@ -1242,14 +1352,14 @@ var app_exports = /* @__PURE__ */ __exportAll({
 	default: () => App$1,
 	id$$: () => id$$
 });
-var _tmpl$$3 = ["<div", " class=\"container flex flex-col gap-2 pt-3 md:hidden\"><a href=\"/\">Feed</a><a href=\"/analytics\">Analytics</a><a href=\"/methodology\">Methodology</a><a href=\"/faq\">FAQ</a></div>"];
+var _tmpl$$3 = ["<div", " class=\"container flex flex-col gap-2 pt-3 md:hidden\"><a href=\"/\">Feed</a><a href=\"/garage\">Garage</a><a href=\"/activity\">Activity</a><a href=\"/analytics\">Analytics</a><a href=\"/methodology\">Methodology</a><a href=\"/faq\">FAQ</a></div>"];
 var _tmpl$2$2 = [
 	"<header",
-	" class=\"site-header\"><div class=\"container flex items-center justify-between gap-3\"><a href=\"/\" class=\"site-logo\">Timeless<span>.</span></a><nav class=\"site-nav\"><a href=\"/\">Feed</a><a href=\"/analytics\">Analytics</a><a href=\"/methodology\">Methodology</a><a href=\"/faq\">FAQ</a></nav><button class=\"theme-toggle\" aria-label=\"Toggle theme\">",
-	"</button><button class=\"btn-toggle\" aria-label=\"Toggle navigation\">☰</button></div><!--$-->",
+	" class=\"site-header\"><div class=\"container flex items-center justify-between gap-3\"><a class=\"site-logo\" href=\"/\">Timeless<span>.</span></a><nav class=\"site-nav\"><a href=\"/\">Feed</a><a href=\"/garage\">Garage</a><a href=\"/activity\">Activity</a><a href=\"/analytics\">Analytics</a><a href=\"/methodology\">Methodology</a><a href=\"/faq\">FAQ</a></nav><button aria-label=\"Toggle theme\" class=\"theme-toggle\" type=\"button\">",
+	"</button><button aria-label=\"Toggle navigation\" class=\"btn-toggle\" type=\"button\">☰</button></div><!--$-->",
 	"<!--/--></header>"
 ];
-var _tmpl$3 = ["<svg", " width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"></circle><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"></path></svg>"];
+var _tmpl$3 = ["<svg", " fill=\"none\" height=\"16\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" viewBox=\"0 0 24 24\" width=\"16\"><circle cx=\"12\" cy=\"12\" r=\"4\"></circle><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"></path></svg>"];
 var _tmpl$4 = ["<footer", " class=\"site-footer\"><div class=\"container flex justify-between items-center flex-wrap gap-3\"><span>Timeless — know the car you buy. Deterministic 200k km repair intelligence.</span><span class=\"flex gap-3\"><a href=\"/methodology\">Methodology</a><a href=\"/faq\">FAQ</a><a href=\"/terms\">Terms</a><a href=\"/privacy\">Privacy</a></span></div></footer>"];
 var _tmpl$5 = [
 	"<main",
@@ -1287,8 +1397,8 @@ function AppShell(props) {
 	return createComponent(MetaProvider, { get children() {
 		return [
 			createComponent(Link, {
-				rel: "icon",
 				href: "/favicon.svg",
+				rel: "icon",
 				type: "image/svg+xml"
 			}),
 			createComponent(SiteHeader, {}),
@@ -2858,11 +2968,10 @@ function cloneServerReference({ id, fn }) {
 		}
 	});
 }
-var __dirname = dirname(fileURLToPath(import.meta.url));
-var PROJECT_ROOT = resolve(__dirname, "../..");
-var DB_PATH = resolve(PROJECT_ROOT, "data", "timeless.db");
-var SCHEMA_PATH = resolve(__dirname, "schema.sql");
-var SEED_PATH = resolve(__dirname, "cars.json");
+var PROJECT_ROOT$1 = resolve(process.cwd());
+var DB_PATH$1 = resolve(PROJECT_ROOT$1, "data", "timeless.db");
+var SCHEMA_PATH$1 = resolve(PROJECT_ROOT$1, "src", "data", "schema.sql");
+var SEED_PATH = resolve(PROJECT_ROOT$1, "src", "data", "cars.json");
 var CATEGORY_MAP = {
 	"Water pump": "engine",
 	"Water pump (electric)": "engine",
@@ -2918,17 +3027,17 @@ function laborForCategory(cat) {
 		default: return 2;
 	}
 }
-var _db = null;
-function getDb() {
-	if (_db) return _db;
-	_db = new Database(DB_PATH);
-	_db.pragma("journal_mode = WAL");
-	_db.pragma("foreign_keys = ON");
-	const schema = readFileSync(SCHEMA_PATH, "utf-8");
-	_db.exec(schema);
-	migrateInventoryMetadata(_db);
-	seedFromJSON(_db);
-	return _db;
+var _db$1 = null;
+function getDb$1() {
+	if (_db$1) return _db$1;
+	_db$1 = new Database(DB_PATH$1);
+	_db$1.pragma("journal_mode = WAL");
+	_db$1.pragma("foreign_keys = ON");
+	const schema = readFileSync(SCHEMA_PATH$1, "utf-8");
+	_db$1.exec(schema);
+	seedFromJSON(_db$1);
+	migrateInventoryMetadata(_db$1);
+	return _db$1;
 }
 function sourceKey(name) {
 	return ((name ?? "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-") || "unknown").replace(/^-+|-+$/g, "");
@@ -3025,7 +3134,7 @@ function freshnessStatus(observedAt) {
 }
 /** Load all cars with enriched relations (mirrors CarService load_cars). */
 function loadCars() {
-	const db = getDb();
+	const db = getDb$1();
 	const rows = db.prepare("SELECT * FROM cars").all();
 	const cars = [];
 	for (const r of rows) {
@@ -3114,10 +3223,10 @@ function loadCars() {
 	return cars;
 }
 function lastScrapeAt() {
-	return getDb().prepare("SELECT finished_at FROM scrape_log WHERE status = 'success' ORDER BY finished_at DESC LIMIT 1").get()?.finished_at ?? null;
+	return getDb$1().prepare("SELECT finished_at FROM scrape_log WHERE status = 'success' ORDER BY finished_at DESC LIMIT 1").get()?.finished_at ?? null;
 }
 function feedFreshness() {
-	const db = getDb();
+	const db = getDb$1();
 	return {
 		total_cars: db.prepare("SELECT COUNT(*) AS c FROM cars").get().c,
 		today: db.prepare("SELECT COUNT(*) AS c FROM cars WHERE date(scraped_at) = date('now')").get().c,
@@ -3128,7 +3237,7 @@ function feedFreshness() {
 	};
 }
 function getAnalyticsData() {
-	const db = getDb();
+	const db = getDb$1();
 	const totalCars = db.prepare("SELECT COUNT(*) AS c FROM cars").get().c;
 	const avgPrice = db.prepare("SELECT ROUND(AVG(price_czk)) AS v FROM cars").get().v;
 	const avgLongevity = db.prepare("SELECT ROUND(AVG(longevity_score)) AS v FROM cars").get().v;
@@ -3161,11 +3270,195 @@ function getAnalyticsData() {
 		best_value: bestValue
 	};
 }
-cloneServerReference(createServerReference("1222600-2", function fetchFeedFreshness() {
+var PROJECT_ROOT = resolve(process.cwd());
+var DB_PATH = resolve(PROJECT_ROOT, "data", "timeless.db");
+var SCHEMA_PATH = resolve(PROJECT_ROOT, "src", "data", "schema.sql");
+var PLACES_KEY = process.env.GOOGLE_MAPS_API_KEY;
+var NEARBY_URL = "https://maps.googleapis.com/maps/api/place/nearbysearch/json";
+var DETAILS_URL = "https://maps.googleapis.com/maps/api/place/details/json";
+var _db = null;
+function getDb() {
+	if (_db) return _db;
+	_db = new Database(DB_PATH);
+	_db.pragma("journal_mode = WAL");
+	_db.pragma("foreign_keys = ON");
+	_db.exec(readFileSync(SCHEMA_PATH, "utf-8"));
+	return _db;
+}
+var TYPE_BY_GOOGLE = {
+	car_dealer: "dealer",
+	car_repair: "repair"
+};
+function classify(types) {
+	for (const t of types) if (TYPE_BY_GOOGLE[t]) return TYPE_BY_GOOGLE[t];
+	return null;
+}
+/** Haversine distance in km. */
+function haversine(lat1, lng1, lat2, lng2) {
+	const R = 6371;
+	const dLat = (lat2 - lat1) * Math.PI / 180;
+	const dLng = (lng2 - lng1) * Math.PI / 180;
+	const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+	return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+function photoUrl(ref) {
+	return `https://maps.googleapis.com/maps/api/place/photo?photoreference=${ref}&maxwidth=800&key=${PLACES_KEY}`;
+}
+async function nearbySearch(lat, lng, radius, type) {
+	if (!PLACES_KEY) throw new Error("GOOGLE_MAPS_API_KEY is not set");
+	const keyword = type === "parts" ? "auto parts" : void 0;
+	const googleType = type === "parts" ? void 0 : type === "dealer" ? "car_dealer" : "car_repair";
+	const results = [];
+	let pageToken;
+	for (let page = 0; page < 3; page++) {
+		const params = new URLSearchParams({
+			location: `${lat},${lng}`,
+			radius: String(radius),
+			key: PLACES_KEY
+		});
+		if (googleType) params.set("type", googleType);
+		if (keyword) params.set("keyword", keyword);
+		if (pageToken) params.set("pagetoken", pageToken);
+		const res = await fetch(`${NEARBY_URL}?${params}`);
+		if (!res.ok) throw new Error(`Places Nearby Search failed: ${res.status}`);
+		const data = await res.json();
+		if (data.status !== "OK" && data.status !== "ZERO_RESULTS") throw new Error(`Places Nearby Search: ${data.status}`);
+		results.push(...data.results ?? []);
+		pageToken = data.next_page_token;
+		if (!pageToken) break;
+		await new Promise((r) => setTimeout(r, 1500));
+	}
+	return results;
+}
+async function placeDetails(placeId) {
+	if (!PLACES_KEY) throw new Error("GOOGLE_MAPS_API_KEY is not set");
+	const params = new URLSearchParams({
+		place_id: placeId,
+		key: PLACES_KEY,
+		fields: "place_id,name,types,geometry,formatted_address,formatted_phone_number,website,url,rating,user_ratings_total,opening_hours,photos"
+	});
+	const res = await fetch(`${DETAILS_URL}?${params}`);
+	if (!res.ok) throw new Error(`Places Details failed: ${res.status}`);
+	const data = await res.json();
+	if (data.status !== "OK") throw new Error(`Places Details: ${data.status}`);
+	return data.result;
+}
+/**
+* Pull shops from Google Places near a point and UPSERT them into the table.
+* Returns how many were written. This is the "spend API calls" entry point —
+* call it deliberately (seed endpoint / script), not per page load.
+*/
+async function seedShops(params) {
+	const nearby = await nearbySearch(params.lat, params.lng, params.radius, params.type);
+	const db = getDb();
+	const now = (/* @__PURE__ */ new Date()).toISOString();
+	const rows = [];
+	let errors = 0;
+	for (const n of nearby) {
+		const type = params.type === "parts" ? "parts" : classify(n.types);
+		if (!type) continue;
+		let d = null;
+		try {
+			d = await placeDetails(n.place_id);
+		} catch {}
+		const loc = d?.geometry?.location ?? n.geometry.location;
+		const photoRef = d?.photos?.[0]?.photo_reference ?? n.photos?.[0]?.photo_reference ?? null;
+		const hours = d?.opening_hours?.weekday_text ?? null;
+		const openNow = d?.opening_hours?.open_now ?? n.opening_hours?.open_now ?? null;
+		rows.push({
+			id: n.place_id,
+			name: d?.name ?? n.name,
+			type,
+			lat: loc.lat,
+			lng: loc.lng,
+			address: d?.formatted_address ?? n.vicinity ?? null,
+			phone: d?.formatted_phone_number ?? null,
+			website: d?.website ?? null,
+			maps_url: d?.url ?? null,
+			rating: d?.rating ?? n.rating ?? null,
+			rating_count: d?.user_ratings_total ?? n.user_ratings_total ?? null,
+			open_now: openNow === null ? null : openNow ? 1 : 0,
+			hours_json: hours ? JSON.stringify(hours) : null,
+			photo_ref: photoRef,
+			refreshed_at: now
+		});
+	}
+	const insert = db.prepare(`
+    INSERT INTO shops (id, name, type, lat, lng, address, phone, website, maps_url, rating, rating_count, open_now, hours_json, photo_ref, refreshed_at)
+    VALUES (@id, @name, @type, @lat, @lng, @address, @phone, @website, @maps_url, @rating, @rating_count, @open_now, @hours_json, @photo_ref, @refreshed_at)
+    ON CONFLICT(id) DO UPDATE SET
+      name=excluded.name, type=excluded.type, lat=excluded.lat, lng=excluded.lng,
+      address=excluded.address, phone=excluded.phone, website=excluded.website,
+      maps_url=excluded.maps_url, rating=excluded.rating, rating_count=excluded.rating_count,
+      open_now=excluded.open_now, hours_json=excluded.hours_json, photo_ref=excluded.photo_ref,
+      refreshed_at=excluded.refreshed_at
+  `);
+	db.transaction(() => {
+		for (const row of rows) try {
+			insert.run(row);
+		} catch {
+			errors++;
+		}
+	})();
+	return {
+		seeded: rows.length,
+		errors
+	};
+}
+/** Query shops from the local table, optionally by distance from a point. */
+function loadShops(query = {}) {
+	const db = getDb();
+	const where = [];
+	const args = {};
+	if (query.type) {
+		where.push("type = @type");
+		args.type = query.type;
+	}
+	if (query.min_rating != null) {
+		where.push("rating >= @min_rating");
+		args.min_rating = query.min_rating;
+	}
+	if (query.open_now) where.push("open_now = 1");
+	const shops = db.prepare(`SELECT * FROM shops ${where.length ? `WHERE ${where.join(" AND ")}` : ""}`).all(args).map((r) => {
+		const lat = r.lat;
+		const lng = r.lng;
+		return {
+			id: r.id,
+			name: r.name,
+			type: r.type,
+			lat,
+			lng,
+			address: r.address ?? null,
+			phone: r.phone ?? null,
+			website: r.website ?? null,
+			maps_url: r.maps_url ?? null,
+			rating: r.rating !== null && r.rating !== void 0 ? r.rating : null,
+			rating_count: r.rating_count !== null && r.rating_count !== void 0 ? r.rating_count : null,
+			open_now: r.open_now === null || r.open_now === void 0 ? null : r.open_now === 1,
+			hours: r.hours_json ? JSON.parse(r.hours_json) : null,
+			photo_ref: r.photo_ref ?? null,
+			_distance_km: query.lat != null && query.lng != null ? haversine(query.lat, query.lng, lat, lng) : Infinity,
+			refreshed_at: r.refreshed_at
+		};
+	});
+	if (query.lat != null && query.lng != null) {
+		shops.sort((a, b) => a._distance_km - b._distance_km);
+		if (query.radius_km != null) return shops.filter((s) => s._distance_km <= query.radius_km);
+	}
+	return shops.slice(0, query.limit ?? 100);
+}
+/** Public photo URL for a stored photo_ref (server-side only — keeps the key off the client). */
+function shopPhotoUrl(ref) {
+	return photoUrl(ref);
+}
+cloneServerReference(createServerReference("1222600-3", function fetchFeedFreshness() {
 	return Promise.resolve({
 		...feedFreshness(),
 		lastScrapeAt: lastScrapeAt()
 	});
+}));
+var fetchShops = cloneServerReference(createServerReference("1222600-2", function fetchShops(query = {}) {
+	return Promise.resolve(loadShops(query));
 }));
 var fetchAnalytics = cloneServerReference(createServerReference("1222600-1", function fetchAnalytics() {
 	return Promise.resolve(getAnalyticsData());
@@ -3540,10 +3833,10 @@ function stripBaseUrl(path) {
 * Checks if user has set a redirect status in the response.
 * If not, falls back to the 302 (temporary redirect)
 */
-var _tmpl$ = ["<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><link rel=\"icon\" href=\"/favicon.svg\">", "</head>"];
+var _tmpl$ = ["<head><meta charset=\"utf-8\"><meta content=\"width=device-width, initial-scale=1\" name=\"viewport\"><link href=\"/favicon.svg\" rel=\"icon\">", "</head>"];
 var _tmpl$2 = [
 	"<html",
-	" lang=\"en\" data-theme=\"dark\">",
+	" data-theme=\"dark\" lang=\"en\">",
 	"<body><div id=\"app\">",
 	"</div><!--$-->",
 	"<!--/--></body></html>"
@@ -3552,4 +3845,4 @@ var entry_server_default = createHandler(() => createComponent(StartServer, { do
 	return ssr(_tmpl$, escape(assets));
 } }), escape(children), escape(scripts)) }));
 //#endregion
-export { useParams as a, normalizePath as c, entry_server_default as default, useLocation as i, ssr_exports as l, fetchCars as n, useResolvedPath as o, useHref as r, useSearchParams as s, fetchAnalytics as t };
+export { seedShops as a, useHref as c, useResolvedPath as d, entry_server_default as default, normalizePath as f, loadShops as i, useLocation as l, fetchCars as n, shopPhotoUrl as o, ssr_exports as p, fetchShops as r, loadCars as s, fetchAnalytics as t, useParams as u };

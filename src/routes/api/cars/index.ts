@@ -1,4 +1,3 @@
-import { getRequestURL } from "h3";
 import { carFacets, filterCars, sortCars } from "~/core";
 import { json } from "~/data/api";
 import { parseFilter, parseSort } from "~/data/api-filter";
@@ -7,8 +6,8 @@ import { loadCars } from "~/data/database";
 // GET /api/cars — filtered, sorted list + facets.
 // Query: q, preset, make, transmission, fuel, body_type, timeless,
 //        min_longevity, max_price, max_mileage, sort, dir, limit
-export const GET = (event: Parameters<typeof getRequestURL>[0]) => {
-  const url = new URL(getRequestURL(event));
+export const GET = (event: { request: Request }) => {
+  const url = new URL(event.request.url);
   const filter = parseFilter(url.searchParams);
   const { sortKey, sortDir } = parseSort(url.searchParams);
 

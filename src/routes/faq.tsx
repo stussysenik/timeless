@@ -33,19 +33,23 @@ const FAQS: { q: string; a: string }[] = [
 
 export default function FAQ() {
   return (
-    <section class="chapter" style={{ "max-width": "70ch" }}>
-      <h1 style={{ "font-size": "var(--font-size-2xl)" }}>FAQ</h1>
-      <p class="lead mt-3">Frequently asked questions about how Timeless values a car.</p>
+    <section class="chapter" style={{ "max-width": "75ch" }}>
+      <h1 style={{ "font-size": "var(--font-size-3xl)" }}>FAQ</h1>
+      <p class="lead mt-3 text-lg">Frequently asked questions about how Timeless values a car.</p>
       <div class="flex flex-col gap-4 mt-6">
         {FAQS.map((f) => (
-          <div class="surface p-4 surface--callout">
-            <h3 class="font-medium mb-1">{f.q}</h3>
-            <p class="text-sm text-[var(--text-secondary)]">{f.a}</p>
+          <div class="surface p-5 surface--callout">
+            <h3 class="font-bold text-lg mb-2">{f.q}</h3>
+            <p class="text-base text-[var(--text-secondary)] leading-relaxed">{f.a}</p>
           </div>
         ))}
       </div>
-      <p class="text-xs font-mono text-[var(--text-tertiary)] mt-6">
-        Looking for the full methodology? <A href="/methodology">Read it here</A>.
+      <p class="text-sm font-mono text-[var(--text-tertiary)] mt-6">
+        Looking for the full methodology?{" "}
+        <A class="font-semibold" href="/methodology">
+          Read it here
+        </A>
+        .
       </p>
     </section>
   );

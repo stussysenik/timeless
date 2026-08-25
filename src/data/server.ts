@@ -6,6 +6,7 @@ import type { AnalyticsData, Car } from "~/core/types";
 // runs on the server (where better-sqlite3 / Node-only code is available) and
 // is callable from client components via createResource.
 import { feedFreshness, getAnalyticsData, lastScrapeAt, loadCars } from "./database";
+import { loadShops, type Shop, type ShopQuery } from "./shops";
 
 export function fetchCars(): Promise<Car[]> {
   return Promise.resolve(loadCars());
@@ -13,6 +14,10 @@ export function fetchCars(): Promise<Car[]> {
 
 export function fetchAnalytics(): Promise<AnalyticsData> {
   return Promise.resolve(getAnalyticsData());
+}
+
+export function fetchShops(query: ShopQuery = {}): Promise<Shop[]> {
+  return Promise.resolve(loadShops(query));
 }
 
 export function fetchFeedFreshness(): Promise<{

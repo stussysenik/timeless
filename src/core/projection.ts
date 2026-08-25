@@ -34,7 +34,11 @@ export function projectToTarget(car: Car, annualKm: number = 15000, targetKm: nu
     total += f.cost_czk;
   }
 
+  const totalYears = Math.max(1, Math.ceil(Math.max(0, targetKm - current) / annualKm));
   const byYearMap: Record<number, { year: number; items: ProjectionItem[]; year_total_czk: number }> = {};
+  for (let y = 1; y <= totalYears; y++) {
+    byYearMap[y] = { year: y, items: [], year_total_czk: 0 };
+  }
   for (const s of schedule) {
     if (!byYearMap[s.year]) {
       byYearMap[s.year] = { year: s.year, items: [], year_total_czk: 0 };

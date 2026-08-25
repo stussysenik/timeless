@@ -174,7 +174,33 @@ CREATE TABLE IF NOT EXISTS operations_events (
   resolved_at TEXT
 );
 
+-- Local shops — dealers, repair garages, parts stores. Seeded from Google
+-- Places (Nearby Search + Place Details). place_id is the stable external
+-- key; re-seeding the same place refreshes its row (UPSERT by place_id).
+CREATE TABLE IF NOT EXISTS shops (
+  id TEXT PRIMARY KEY,                -- Google place_id
+  name TEXT NOT NULL,
+  type TEXT NOT NULL CHECK(type IN ('dealer','repair','parts')),
+  lat REAL NOT NULL,
+  lng REAL NOT NULL,
+  address TEXT,
+  phone TEXT,
+  website TEXT,
+  maps_url TEXT,
+  rating REAL,
+  rating_count INTEGER,
+  open_now INTEGER,                   -- 0/1/null
+  hours_json TEXT,                    -- JSON array (weekday_text)
+  photo_ref TEXT,
+  refreshed_at TEXT NOT NULL
+);
+
 -- Indexes for common queries
+CREATE INDEX IF NOT EXISTS idx_shops_type ON shops(type);
+CREATE INDEX IF NOT EXISTS idx_shops_lat ON shops(lat);
+CREATE INDEX IF NOT EXISTS idx_shops_lng ON shops(lng);
+CREATE INDEX IF NOT EXISTS idx_shops_rating ON shops(rating);
+
 CREATE INDEX IF NOT EXISTS idx_cars_make ON cars(make);
 CREATE INDEX IF NOT EXISTS idx_cars_price ON cars(price_czk);
 CREATE INDEX IF NOT EXISTS idx_cars_longevity ON cars(longevity_score);

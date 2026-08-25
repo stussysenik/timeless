@@ -7,9 +7,11 @@ import "./styles/app.css";
 type Theme = "dark" | "light";
 
 function getInitialTheme(): Theme {
-  if (typeof document === "undefined") return "dark";
-  const stored = typeof localStorage !== "undefined" ? localStorage.getItem("timeless-theme") : null;
-  if (stored === "light" || stored === "dark") return stored;
+  if (typeof window === "undefined") return "dark";
+  try {
+    const stored = localStorage.getItem("timeless-theme");
+    if (stored === "light" || stored === "dark") return stored;
+  } catch {}
   return "dark";
 }
 
@@ -23,6 +25,8 @@ function SiteHeader() {
         </a>
         <nav class="site-nav">
           <a href="/">Feed</a>
+          <a href="/garage">Garage</a>
+          <a href="/activity">Activity</a>
           <a href="/analytics">Analytics</a>
           <a href="/methodology">Methodology</a>
           <a href="/faq">FAQ</a>
@@ -32,16 +36,18 @@ function SiteHeader() {
           class="theme-toggle"
           onClick={() => {
             const root = document.documentElement;
-            const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            const current = root.getAttribute("data-theme") || "dark";
+            const next = current === "dark" ? "light" : "dark";
             root.setAttribute("data-theme", next);
             try {
               localStorage.setItem("timeless-theme", next);
             } catch {}
           }}
+          type="button"
         >
           <ThemeIcon />
         </button>
-        <button aria-label="Toggle navigation" class="btn-toggle" onClick={() => setMenuOpen((v) => !v)}>
+        <button aria-label="Toggle navigation" class="btn-toggle" onClick={() => setMenuOpen((v) => !v)} type="button">
           ☰
         </button>
       </div>
@@ -49,6 +55,12 @@ function SiteHeader() {
         <div class="container flex flex-col gap-2 pt-3 md:hidden">
           <a href="/" onClick={() => setMenuOpen(false)}>
             Feed
+          </a>
+          <a href="/garage" onClick={() => setMenuOpen(false)}>
+            Garage
+          </a>
+          <a href="/activity" onClick={() => setMenuOpen(false)}>
+            Activity
           </a>
           <a href="/analytics" onClick={() => setMenuOpen(false)}>
             Analytics
