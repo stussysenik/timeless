@@ -42,7 +42,7 @@ function deriveAnalyticsFromCatalog(): AnalyticsData {
     for (const f of c.common_failures) {
       if (!repairMap[f.part]) repairMap[f.part] = { count: 0, totalCost: 0 };
       repairMap[f.part].count += 1;
-      repairMap[f.part].totalCost += f.est_cost_czk;
+      repairMap[f.part].totalCost += f.cost_czk;
     }
   }
   const commonRepairs = Object.entries(repairMap)

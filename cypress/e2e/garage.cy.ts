@@ -11,6 +11,7 @@ describe("Garage — lifecycle and owner verdicts", () => {
 
   it("empty state → renders empty garage placeholder and tracking hint", () => {
     cy.visit("/garage");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.contains("h1", "Garage").should("be.visible");
     cy.contains("Your garage is empty.").should("be.visible");
     cy.get(".empty-state__hint").should("contain", "☆");
@@ -18,10 +19,12 @@ describe("Garage — lifecycle and owner verdicts", () => {
 
   it("save from detail → car appears in garage with Wanted status", () => {
     cy.visit("/cars/toyota-land-cruiser-2004-prime");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get('[data-cy="save-pick"]').should("be.visible").click();
     cy.get('[data-cy="save-pick"]').should("contain", "Saved");
 
     cy.visit("/garage");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".garage-card", { timeout: 10000 }).should("have.length", 1);
     cy.get(".garage-card__title").should("contain", "Toyota Land Cruiser");
     cy.get(".garage-card__status").should("contain", "Wanted");
@@ -30,9 +33,11 @@ describe("Garage — lifecycle and owner verdicts", () => {
 
   it("status tabs → transitions entry from Wanted to Owned to Sold", () => {
     cy.visit("/cars/toyota-land-cruiser-2004-prime");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get('[data-cy="save-pick"]').should("be.visible").click();
 
     cy.visit("/garage");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".garage-card", { timeout: 10000 })
       .first()
       .within(() => {
@@ -47,15 +52,18 @@ describe("Garage — lifecycle and owner verdicts", () => {
 
     // Verify persistence across reload
     cy.reload();
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".garage-card", { timeout: 10000 }).should("exist");
     cy.get(".garage-card__status").should("contain", "Sold");
   });
 
   it("owner verdict form → logs recommendation, cost, note and persists across reload", () => {
     cy.visit("/cars/toyota-land-cruiser-2004-prime");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get('[data-cy="save-pick"]').should("be.visible").click();
 
     cy.visit("/garage");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".garage-card", { timeout: 10000 })
       .first()
       .within(() => {
@@ -74,15 +82,18 @@ describe("Garage — lifecycle and owner verdicts", () => {
 
     // Persists across browser reload
     cy.reload();
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".verdict__badge", { timeout: 10000 }).should("contain", "Would recommend");
     cy.get(".verdict__cost").should("contain", "12 500 Kč/yr real");
   });
 
   it("remove button → removes entry and returns to empty state", () => {
     cy.visit("/cars/toyota-land-cruiser-2004-prime");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get('[data-cy="save-pick"]').should("be.visible").click();
 
     cy.visit("/garage");
+    cy.get("html[data-hydrated='true']", { timeout: 10000 }).should("exist");
     cy.get(".garage-card", { timeout: 10000 }).should("have.length", 1);
     cy.get('button[aria-label="Remove from garage"]').click();
 
