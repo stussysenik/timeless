@@ -58,3 +58,20 @@ export function initials(make: string, model: string): string {
   const modelWord = model.split(" ")[0] ?? "";
   return (make[0] ?? "") + (modelWord[0] ?? "");
 }
+
+/** Resolve best display image URL for a car, normalizing legacy extensions to vector assets. */
+export function resolveCarImageUrl(car: {
+  media?: Array<{ provenance?: string; status?: string; media_url?: string }>;
+  image_url?: string | null;
+}): string | null {
+  const raw =
+    car.media?.find((m) => m.provenance === "advert" && m.status !== "blocked")?.media_url ??
+    car.media?.find((m) => m.status !== "blocked")?.media_url ??
+    car.image_url ??
+    null;
+  if (!raw) return null;
+  if (raw.startsWith("/assets/cars/") && raw.endsWith(".jpg")) {
+    return raw.replace(/\.jpg$/, ".svg");
+  }
+  return raw;
+}

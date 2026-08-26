@@ -250,3 +250,52 @@ export interface AnalyticsData {
   longevity_by_make: LongevityByMake[];
   best_value: BestValue[];
 }
+
+// ── Google Places / Shop types ────────────────────────
+
+export type ShopType = "dealer" | "repair" | "parts" | "body" | "tires";
+
+export interface PlaceReview {
+  author_name: string;
+  rating: number;
+  relative_time_description: string;
+  text: string;
+  time: number;
+  profile_photo_url?: string;
+}
+
+export interface PlacePhoto {
+  photo_reference: string;
+  width?: number;
+  height?: number;
+  html_attributions?: string[];
+}
+
+export interface Shop {
+  id: string; // place_id
+  name: string;
+  type: ShopType;
+  lat: number;
+  lng: number;
+  address: string | null;
+  vicinity: string | null;
+  phone: string | null;
+  website: string | null;
+  maps_url: string | null;
+  directions_url: string | null;
+  rating: number | null;
+  rating_count: number | null;
+  price_level: number | null;
+  business_status: string | null;
+  open_now: boolean | null;
+  hours: string[];
+  photo_ref: string | null;
+  photo_urls?: string[];
+  photos?: PlacePhoto[];
+  reviews?: PlaceReview[];
+  editorial_summary?: string | null;
+  brand_specialties?: string[];
+  services?: string[];
+  refreshed_at: string;
+  _distance_km: number;
+}

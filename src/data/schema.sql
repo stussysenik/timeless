@@ -184,14 +184,23 @@ CREATE TABLE IF NOT EXISTS shops (
   lat REAL NOT NULL,
   lng REAL NOT NULL,
   address TEXT,
+  vicinity TEXT,
   phone TEXT,
   website TEXT,
   maps_url TEXT,
+  directions_url TEXT,
   rating REAL,
   rating_count INTEGER,
+  price_level INTEGER,                -- 0..4
+  business_status TEXT,               -- OPERATIONAL, etc.
   open_now INTEGER,                   -- 0/1/null
   hours_json TEXT,                    -- JSON array (weekday_text)
   photo_ref TEXT,
+  photos_json TEXT,                   -- JSON array of photo references
+  reviews_json TEXT,                  -- JSON array of Google Places reviews
+  editorial_summary TEXT,
+  brand_specialties TEXT,             -- JSON array of car makes (e.g. ["BMW", "Toyota"])
+  services_json TEXT,                 -- JSON array of specialized services
   refreshed_at TEXT NOT NULL
 );
 

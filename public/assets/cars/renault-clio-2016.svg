@@ -1,71 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg height="100%" viewBox="0 0 800 500" width="100%" xmlns="http://www.w3.org/2000/svg" >
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
   <defs>
-    <radialGradient cx="50%" cy="40%" id="bgGlow" r="65%">
+    <radialGradient id="bgGlow" cx="50%" cy="40%" r="65%">
       <stop offset="0%" stop-color="#242834" />
       <stop offset="60%" stop-color="#13151b" />
       <stop offset="100%" stop-color="#090a0d" />
     </radialGradient>
-    <linearGradient id="floorGrad" x1="0%" x2="0%" y1="0%" y2="100%">
+    <linearGradient id="floorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#181a22" />
       <stop offset="40%" stop-color="#0e1015" />
       <stop offset="100%" stop-color="#07080a" />
     </linearGradient>
-    <linearGradient id="bodyGrad" x1="0%" x2="0%" y1="0%" y2="100%">
+    <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#a3b3cc" />
       <stop offset="35%" stop-color="#6b7c96" />
       <stop offset="75%" stop-color="#384556" />
       <stop offset="100%" stop-color="#0b0d10" />
     </linearGradient>
-    <linearGradient id="specularGrad" x1="0%" x2="100%" y1="0%" y2="0%">
+    <linearGradient id="specularGrad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="rgba(255,255,255,0)" />
       <stop offset="30%" stop-color="rgba(163,179,204,0.3)" />
       <stop offset="60%" stop-color="rgba(255,255,255,0.7)" />
       <stop offset="85%" stop-color="rgba(163,179,204,0.3)" />
       <stop offset="100%" stop-color="rgba(255,255,255,0)" />
     </linearGradient>
-    <linearGradient id="glassGrad" x1="0%" x2="0%" y1="0%" y2="100%">
+    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#111827" stop-opacity="0.95" />
       <stop offset="60%" stop-color="#1f2937" stop-opacity="0.85" />
       <stop offset="100%" stop-color="#374151" stop-opacity="0.7" />
     </linearGradient>
-    <linearGradient id="lightBeam" x1="100%" x2="0%" y1="50%" y2="50%">
+    <linearGradient id="lightBeam" x1="100%" y1="50%" x2="0%" y2="50%">
       <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.8" />
       <stop offset="30%" stop-color="#93c5fd" stop-opacity="0.3" />
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
     </linearGradient>
-    <filter height="140%" id="blurShadow" width="140%" x="-20%" y="-20%" >
+    <filter id="blurShadow" x="-20%" y="-20%" width="140%" height="140%">
       <feGaussianBlur stdDeviation="16" />
     </filter>
   </defs>
 
-  <rect fill="url(#bgGlow)" height="500" width="800" />
+  <rect width="800" height="500" fill="url(#bgGlow)" />
   
   <g opacity="0.07" stroke="#ffffff" stroke-width="1">
-    <line x1="0" x2="800" y1="360" y2="360" />
-    <line x1="0" x2="800" y1="410" y2="410" />
-    <line x1="0" x2="800" y1="450" y2="450" />
-    <line x1="200" x2="100" y1="360" y2="500" />
-    <line x1="400" x2="400" y1="360" y2="500" />
-    <line x1="600" x2="700" y1="360" y2="500" />
+    <line x1="0" y1="360" x2="800" y2="360" />
+    <line x1="0" y1="410" x2="800" y2="410" />
+    <line x1="0" y1="450" x2="800" y2="450" />
+    <line x1="200" y1="360" x2="100" y2="500" />
+    <line x1="400" y1="360" x2="400" y2="500" />
+    <line x1="600" y1="360" x2="700" y2="500" />
   </g>
 
-  <rect fill="url(#floorGrad)" height="140" opacity="0.85" width="800" y="360" />
-  <ellipse cx="400" cy="375" fill="#000000" filter="url(#blurShadow)" opacity="0.92" rx="340" ry="24" />
-  <ellipse cx="400" cy="372" fill="#000000" opacity="0.98" rx="310" ry="12" />
+  <rect y="360" width="800" height="140" fill="url(#floorGrad)" opacity="0.85" />
+  <ellipse cx="400" cy="375" rx="340" ry="24" fill="#000000" opacity="0.92" filter="url(#blurShadow)" />
+  <ellipse cx="400" cy="372" rx="310" ry="12" fill="#000000" opacity="0.98" />
 
   <g transform="translate(48, 48)">
-    <text fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="13" font-weight="700" letter-spacing="3" x="0" y="0" >RENAULT</text>
-    <text fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" letter-spacing="-0.5" x="0" y="26" >CLIO</text>
-    <text fill="#cbd5e1" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="13" font-weight="500" x="0" y="48" >2014 · SONIC GREY · HATCHBACK</text>
+    <text x="0" y="0" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="13" font-weight="700" letter-spacing="3" fill="#94a3b8">RENAULT</text>
+    <text x="0" y="26" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" letter-spacing="-0.5" fill="#f8fafc">CLIO</text>
+    <text x="0" y="48" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="13" font-weight="500" fill="#cbd5e1">2014 · SONIC GREY · HATCHBACK</text>
   </g>
 
   <g transform="translate(700, 48)">
-    <circle cx="0" cy="14" fill="#1e293b" r="26" stroke="#475569" stroke-width="2" />
-    <text fill="#38bdf8" font-family="'JetBrains Mono', monospace" font-size="15" font-weight="700" text-anchor="middle" x="0" y="20" >♥ 69</text>
+    <circle cx="0" cy="14" r="26" fill="#1e293b" stroke="#475569" stroke-width="2" />
+    <text x="0" y="20" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="15" font-weight="700" fill="#38bdf8">♥ 69</text>
   </g>
 
-  <polygon fill="url(#lightBeam)" opacity="0.4" points="120,325 0,310 0,380 120,345" />
+  <polygon points="120,325 0,310 0,380 120,345" fill="url(#lightBeam)" opacity="0.4" />
 
   <g id="car">
     <path d="M 85,348 C 100,325 140,312 180,308 L 270,295 L 330,230 L 540,225 L 630,265 C 660,290 680,320 680,352 C 680,365 670,370 650,370 L 590,370 A 55,55 0 0,0 470,370 L 270,370 A 55,55 0 0,0 150,370 L 100,370 C 85,370 80,360 85,348 Z" fill="url(#bodyGrad)" stroke="#090a0d" stroke-width="2" />
@@ -73,53 +73,53 @@
     <path d="M 345,241 L 445,238 L 445,288 L 295,288 Z M 460,237 L 530,234 L 605,270 L 600,288 L 460,288 Z" fill="url(#glassGrad)" stroke="#1e293b" stroke-width="1.5" />
     <path d="M 85,348 C 100,325 140,312 180,308 L 270,295 L 330,230 L 540,225 L 630,265 C 660,290 680,320 680,352 C 680,365 670,370 650,370 L 590,370 A 55,55 0 0,0 470,370 L 270,370 A 55,55 0 0,0 150,370 L 100,370 C 85,370 80,360 85,348 Z" fill="url(#specularGrad)" opacity="0.65" pointer-events="none" />
     <path d="M 85,330 C 95,322 115,322 125,325 L 120,342 C 100,342 90,338 85,330 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5" />
-    <circle cx="102" cy="332" fill="#38bdf8" opacity="0.9" r="5" />
-    <circle cx="102" cy="332" fill="#ffffff" r="2.5" />
+    <circle cx="102" cy="332" r="5" fill="#38bdf8" opacity="0.9" />
+    <circle cx="102" cy="332" r="2.5" fill="#ffffff" />
     <path d="M 725,325 C 735,328 738,338 735,348 L 715,346 C 718,338 720,330 725,325 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="1.5" />
-    <line stroke="#fca5a5" stroke-width="2" x1="720" x2="734" y1="335" y2="335" />
-    <line opacity="0.85" stroke="#0f172a" stroke-width="1.5" x1="380" x2="380" y1="288" y2="366" />
-    <line opacity="0.85" stroke="#0f172a" stroke-width="1.5" x1="520" x2="520" y1="288" y2="366" />
-    <rect fill="#0f172a" height="5" rx="2" stroke="#a3b3cc" stroke-width="0.75" width="24" x="395" y="308" />
-    <rect fill="#0f172a" height="5" rx="2" stroke="#a3b3cc" stroke-width="0.75" width="24" x="535" y="308" />
+    <line x1="720" y1="335" x2="734" y2="335" stroke="#fca5a5" stroke-width="2" />
+    <line x1="380" y1="288" x2="380" y2="366" stroke="#0f172a" stroke-width="1.5" opacity="0.85" />
+    <line x1="520" y1="288" x2="520" y2="366" stroke="#0f172a" stroke-width="1.5" opacity="0.85" />
+    <rect x="395" y="308" width="24" height="5" rx="2" fill="#0f172a" stroke="#a3b3cc" stroke-width="0.75" />
+    <rect x="535" y="308" width="24" height="5" rx="2" fill="#0f172a" stroke="#a3b3cc" stroke-width="0.75" />
     
-      <path d="M 535,225 L 565,225" stroke="#a3b3cc" stroke-linecap="round" stroke-width="3" />
-      <path d="M 190,320 L 640,320" opacity="0.65" stroke="#a3b3cc" stroke-width="1.8" />
+      <path d="M 535,225 L 565,225" stroke="#a3b3cc" stroke-width="3" stroke-linecap="round" />
+      <path d="M 190,320 L 640,320" stroke="#a3b3cc" stroke-width="1.8" opacity="0.65" />
     
     
     <g transform="translate(210, 360)">
-      <circle cx="0" cy="0" fill="#0f1115" r="48" stroke="#2a2e39" stroke-width="4" />
-      <circle cx="0" cy="0" fill="#17191f" r="38" stroke="#dbeafe" stroke-width="2.5" />
-      <circle cx="0" cy="0" fill="#333742" r="30" stroke="#474d5b" stroke-width="1" />
-      <path d="M -8,-24 A 24,24 0 0,1 20,-12" fill="none" stroke="#ef4444" stroke-linecap="round" stroke-width="5" />
-      <circle cx="0" cy="0" fill="#0b0d11" r="10" stroke="#dbeafe" stroke-width="2" />
-      <circle cx="0" cy="0" fill="#a3b3cc" r="4" />
-      <g stroke="#dbeafe" stroke-linecap="round" stroke-width="2.5" >
-        <line x1="0" x2="0" y1="-8" y2="-36" />
-        <line x1="7.6" x2="34.199999999999996" y1="-2.5" y2="-11.16" />
-        <line x1="4.7" x2="21.24" y1="6.5" y2="29.160000000000004" />
-        <line x1="-4.7" x2="-21.24" y1="6.5" y2="29.160000000000004" />
-        <line x1="-7.6" x2="-34.199999999999996" y1="-2.5" y2="-11.16" />
+      <circle cx="0" cy="0" r="48" fill="#0f1115" stroke="#2a2e39" stroke-width="4" />
+      <circle cx="0" cy="0" r="38" fill="#17191f" stroke="#dbeafe" stroke-width="2.5" />
+      <circle cx="0" cy="0" r="30" fill="#333742" stroke="#474d5b" stroke-width="1" />
+      <path d="M -8,-24 A 24,24 0 0,1 20,-12" stroke="#ef4444" stroke-width="5" stroke-linecap="round" fill="none" />
+      <circle cx="0" cy="0" r="10" fill="#0b0d11" stroke="#dbeafe" stroke-width="2" />
+      <circle cx="0" cy="0" r="4" fill="#a3b3cc" />
+      <g stroke="#dbeafe" stroke-width="2.5" stroke-linecap="round">
+        <line x1="0" y1="-8" x2="0" y2="-36" />
+        <line x1="7.6" y1="-2.5" x2="34.199999999999996" y2="-11.16" />
+        <line x1="4.7" y1="6.5" x2="21.24" y2="29.160000000000004" />
+        <line x1="-4.7" y1="6.5" x2="-21.24" y2="29.160000000000004" />
+        <line x1="-7.6" y1="-2.5" x2="-34.199999999999996" y2="-11.16" />
       </g>
     </g>
   
     
     <g transform="translate(530, 360)">
-      <circle cx="0" cy="0" fill="#0f1115" r="48" stroke="#2a2e39" stroke-width="4" />
-      <circle cx="0" cy="0" fill="#17191f" r="38" stroke="#dbeafe" stroke-width="2.5" />
-      <circle cx="0" cy="0" fill="#333742" r="30" stroke="#474d5b" stroke-width="1" />
-      <path d="M -8,-24 A 24,24 0 0,1 20,-12" fill="none" stroke="#ef4444" stroke-linecap="round" stroke-width="5" />
-      <circle cx="0" cy="0" fill="#0b0d11" r="10" stroke="#dbeafe" stroke-width="2" />
-      <circle cx="0" cy="0" fill="#a3b3cc" r="4" />
-      <g stroke="#dbeafe" stroke-linecap="round" stroke-width="2.5" >
-        <line x1="0" x2="0" y1="-8" y2="-36" />
-        <line x1="7.6" x2="34.199999999999996" y1="-2.5" y2="-11.16" />
-        <line x1="4.7" x2="21.24" y1="6.5" y2="29.160000000000004" />
-        <line x1="-4.7" x2="-21.24" y1="6.5" y2="29.160000000000004" />
-        <line x1="-7.6" x2="-34.199999999999996" y1="-2.5" y2="-11.16" />
+      <circle cx="0" cy="0" r="48" fill="#0f1115" stroke="#2a2e39" stroke-width="4" />
+      <circle cx="0" cy="0" r="38" fill="#17191f" stroke="#dbeafe" stroke-width="2.5" />
+      <circle cx="0" cy="0" r="30" fill="#333742" stroke="#474d5b" stroke-width="1" />
+      <path d="M -8,-24 A 24,24 0 0,1 20,-12" stroke="#ef4444" stroke-width="5" stroke-linecap="round" fill="none" />
+      <circle cx="0" cy="0" r="10" fill="#0b0d11" stroke="#dbeafe" stroke-width="2" />
+      <circle cx="0" cy="0" r="4" fill="#a3b3cc" />
+      <g stroke="#dbeafe" stroke-width="2.5" stroke-linecap="round">
+        <line x1="0" y1="-8" x2="0" y2="-36" />
+        <line x1="7.6" y1="-2.5" x2="34.199999999999996" y2="-11.16" />
+        <line x1="4.7" y1="6.5" x2="21.24" y2="29.160000000000004" />
+        <line x1="-4.7" y1="6.5" x2="-21.24" y2="29.160000000000004" />
+        <line x1="-7.6" y1="-2.5" x2="-34.199999999999996" y2="-11.16" />
       </g>
     </g>
   
   </g>
 
-  <text fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="600" letter-spacing="1.5" x="48" y="468" >TIMELESS REPAIR INTELLIGENCE · 200,000 KM BENCHMARK</text>
+  <text x="48" y="468" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="600" fill="#64748b" letter-spacing="1.5">TIMELESS REPAIR INTELLIGENCE · 200,000 KM BENCHMARK</text>
 </svg>

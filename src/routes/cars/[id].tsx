@@ -1,7 +1,15 @@
 import { A, useParams } from "@solidjs/router";
 import { createMemo, createResource, createSignal, For, onMount, Show, Suspense } from "solid-js";
 import { ScoreRing } from "~/components/ScoreRing";
-import { findCar, getAtomicProperties, getDealRating, projectToTarget, similarCars } from "~/core";
+import {
+  findCar,
+  getAtomicProperties,
+  getDealRating,
+  projectToTarget,
+  resolveCarImageUrl,
+  type ShopType,
+  similarCars,
+} from "~/core";
 import { fmt, marketBadge, nextUrgency, scoreColor, timeAgo } from "~/core/format";
 import { fetchCars, fetchShops } from "~/data/server";
 import { useGarage } from "~/store/garage";
@@ -14,6 +22,9 @@ export default function CarDetail() {
   const { toggle, has } = useGarage();
   const [annualKm, setAnnualKm] = createSignal(15000);
   const [activeImg, setActiveImg] = createSignal(0);
+
+  const [shopType, setShopType] = createSignal<string>("all");
+  const [brandOnly, setBrandOnly] = createSignal(false);
 
   const projection = createMemo(() => {
     const c = car();
@@ -28,7 +39,6 @@ export default function CarDetail() {
   });
 
   const related = createMemo(() => {
-    // Browse-jump neighbors: previous/next in the full list by deal order.
     const all = cars() ?? [];
     const idx = all.findIndex((x) => x.id === params.id);
     if (idx < 0) return { prev: null, next: null };
@@ -43,14 +53,28 @@ export default function CarDetail() {
     setMounted(true);
   });
 
-  // Nearby shops — only query when the car has a location. Keyed on lat/lng so
-  // it refetches if the car changes. Spends $0: reads the local shops table.
+  // Nearby shops — queried with Google Places full capability
   const [shops] = createResource(
     () => {
       const c = car();
-      return c?.lat != null && c.lng != null ? { lat: c.lat, lng: c.lng } : null;
+      if (!c || c.lat == null || c.lng == null) return null;
+      return {
+        lat: c.lat,
+        lng: c.lng,
+        make: c.make,
+        type: shopType(),
+        brandOnly: brandOnly(),
+      };
     },
-    (coords) => fetchShops({ lat: coords.lat, lng: coords.lng, radius_km: 25, limit: 8 }),
+    (query) =>
+      fetchShops({
+        lat: query.lat,
+        lng: query.lng,
+        radius_km: 30,
+        type: query.type !== "all" ? (query.type as ShopType) : undefined,
+        brand: query.brandOnly ? query.make : undefined,
+        limit: 12,
+      }),
   );
 
   const isSaved = createMemo(() => {
@@ -66,8 +90,27 @@ export default function CarDetail() {
           const atomic = getAtomicProperties(c());
           const badge = marketBadge(c().market?.price_vs_market_pct ?? 0);
           const urgency = nextUrgency(c().mileage_km, c().common_failures);
-          const imgs: string[] =
-            c().media.length > 0 ? c().media.map((m) => m.media_url) : c().image_url ? [c().image_url as string] : [];
+
+          const imgs = createMemo(() => {
+            const list: string[] = [];
+            if (c().media && c().media.length > 0) {
+              for (const m of c().media) {
+                if (m.status !== "blocked") {
+                  list.push(
+                    m.media_url.startsWith("/assets/cars/") && m.media_url.endsWith(".jpg")
+                      ? m.media_url.replace(/\.jpg$/, ".svg")
+                      : m.media_url,
+                  );
+                }
+              }
+            }
+            if (list.length === 0) {
+              const fallback = resolveCarImageUrl(c());
+              if (fallback) list.push(fallback);
+            }
+            return list;
+          });
+
           const proj = projection();
           const tco = c().price_czk + (proj?.total_remaining_czk ?? 0);
 
@@ -85,10 +128,10 @@ export default function CarDetail() {
 
               <div class="detail-hero surface mb-6 relative">
                 <div class="relative" style={{ "aspect-ratio": "16/9", background: "var(--surface-2)" }}>
-                  {imgs.length > 0 ? (
+                  {imgs().length > 0 ? (
                     <img
                       alt={`${c().make} ${c().model}`}
-                      src={imgs[activeImg()]}
+                      src={imgs()[activeImg()]}
                       style={{ width: "100%", height: "100%", "object-fit": "cover" }}
                     />
                   ) : (
@@ -99,9 +142,9 @@ export default function CarDetail() {
                   )}
                   <span class="detail-hero__rank-badge">♥ {c().longevity_score}</span>
                 </div>
-                {imgs.length > 1 && (
+                {imgs().length > 1 && (
                   <div class="detail-media__rail">
-                    <For each={imgs}>
+                    <For each={imgs()}>
                       {(src, i) => (
                         <button
                           class="detail-media__thumb"
@@ -308,61 +351,181 @@ export default function CarDetail() {
 
               <Show when={c().lat != null && c().lng != null}>
                 <section class="chapter">
-                  <h3 class="chapter__title" style={{ "font-size": "var(--font-size-2xl)" }}>
-                    Nearby shops
-                  </h3>
-                  <p class="text-sm text-[var(--text-secondary)] mt-1 mb-3">
-                    Repair garages, dealers and parts stores within 25 km of this listing.
-                  </p>
+                  <div class="flex items-baseline justify-between flex-wrap gap-2 mb-2">
+                    <div>
+                      <h3 class="chapter__title" style={{ "font-size": "var(--font-size-2xl)" }}>
+                        Nearby Repair & Dealer Intelligence
+                      </h3>
+                      <p class="text-sm text-[var(--text-secondary)]">
+                        Google Places network within 30 km with verified reviews, live hours, and 1-click navigation.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="shop-filter-bar">
+                    <button
+                      class="filter-chip"
+                      classList={{ "filter-chip--active": shopType() === "all" && !brandOnly() }}
+                      onClick={() => {
+                        setShopType("all");
+                        setBrandOnly(false);
+                      }}
+                      type="button"
+                    >
+                      All ({shops()?.length ?? 0})
+                    </button>
+                    <button
+                      class="filter-chip"
+                      classList={{ "filter-chip--active": brandOnly() }}
+                      onClick={() => setBrandOnly((b) => !b)}
+                      type="button"
+                    >
+                      ★ {c().make} Specialists
+                    </button>
+                    <button
+                      class="filter-chip"
+                      classList={{ "filter-chip--active": shopType() === "repair" }}
+                      onClick={() => {
+                        setShopType("repair");
+                        setBrandOnly(false);
+                      }}
+                      type="button"
+                    >
+                      Mechanics & Diagnostics
+                    </button>
+                    <button
+                      class="filter-chip"
+                      classList={{ "filter-chip--active": shopType() === "dealer" }}
+                      onClick={() => {
+                        setShopType("dealer");
+                        setBrandOnly(false);
+                      }}
+                      type="button"
+                    >
+                      Certified Dealers
+                    </button>
+                    <button
+                      class="filter-chip"
+                      classList={{ "filter-chip--active": shopType() === "parts" }}
+                      onClick={() => {
+                        setShopType("parts");
+                        setBrandOnly(false);
+                      }}
+                      type="button"
+                    >
+                      Auto Parts & Supplies
+                    </button>
+                  </div>
+
                   <Suspense fallback={<div class="empty-state">Finding nearby shops…</div>}>
                     <Show
                       fallback={
                         <div class="empty-state">
-                          <p>No shops seeded near this listing yet.</p>
+                          <p>No shops found matching the selected filter.</p>
                           <p class="empty-state__hint">
-                            Seed from the car's location to populate local dealers, repair garages and parts stores.
+                            Try selecting "All" or toggling off the make specialist filter.
                           </p>
                         </div>
                       }
                       when={(shops() ?? []).length > 0}
                     >
-                      <div class="feed-grid">
+                      <div class="shop-grid">
                         <For each={shops() ?? []}>
-                          {(s) => (
-                            <a class="feed-card" href={s.maps_url ?? s.website ?? "#"} rel="noreferrer" target="_blank">
-                              <div class="feed-card__image" style={{ "aspect-ratio": "16/10" }}>
-                                {s.photo_ref ? (
-                                  <img
-                                    alt={s.name}
-                                    loading="lazy"
-                                    src={`/api/shops/photo?ref=${encodeURIComponent(s.photo_ref)}`}
-                                  />
-                                ) : (
-                                  <div class="feed-card__img-placeholder">{s.name.slice(0, 2)}</div>
-                                )}
-                              </div>
-                              <div class="feed-card__body">
-                                <div class="similar-card__title">{s.name}</div>
-                                <div class="feed-card__meta">
-                                  {s.type === "dealer" ? "Dealer" : s.type === "repair" ? "Repair" : "Parts"}
-                                  {s.rating != null ? ` · ★ ${s.rating.toFixed(1)}` : ""}
-                                  {s.rating_count != null ? ` (${s.rating_count})` : ""}
-                                  {s._distance_km < Infinity ? ` · ${s._distance_km.toFixed(1)} km` : ""}
+                          {(s) => {
+                            const isBrandSpecialist = s.brand_specialties?.some(
+                              (b) => b.toLowerCase() === c().make.toLowerCase(),
+                            );
+                            const photoSrc = s.photo_ref
+                              ? `/api/shops/photo?ref=${encodeURIComponent(s.photo_ref)}&name=${encodeURIComponent(s.name)}&type=${s.type}`
+                              : `/api/shops/photo?ref=fallback&name=${encodeURIComponent(s.name)}&type=${s.type}`;
+
+                            return (
+                              <article class="shop-card">
+                                <div class="shop-card__media">
+                                  <img alt={s.name} loading="lazy" src={photoSrc} />
+                                  <div class="shop-card__badge-bar">
+                                    <span class="tag tag--neutral">
+                                      {s.type === "dealer" ? "Dealer" : s.type === "parts" ? "Parts" : "Repair"}
+                                    </span>
+                                    {isBrandSpecialist && (
+                                      <span class="tag tag--specialist">★ {c().make} Specialist</span>
+                                    )}
+                                  </div>
                                 </div>
-                                <div class="feed-card__tags mt-1">
-                                  <Show when={s.open_now === true}>
-                                    <span class="tag tag--success">Open now</span>
-                                  </Show>
-                                  <Show when={s.open_now === false}>
-                                    <span class="tag tag--neutral">Closed</span>
-                                  </Show>
-                                  <Show when={s.phone}>
-                                    <span class="tag tag--sm tag--neutral">{s.phone}</span>
-                                  </Show>
+
+                                <div class="shop-card__body">
+                                  <div class="shop-card__title-row">
+                                    <h4 class="shop-card__name">{s.name}</h4>
+                                    {s.rating != null && (
+                                      <span class="shop-card__rating">
+                                        ★ {s.rating.toFixed(1)}
+                                        {s.rating_count ? (
+                                          <span class="shop-card__rating-count">({s.rating_count})</span>
+                                        ) : null}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <div class="shop-card__meta">
+                                    <Show when={s.open_now === true}>
+                                      <span class="tag tag--success">● Open now</span>
+                                    </Show>
+                                    <Show when={s.open_now === false}>
+                                      <span class="tag tag--neutral">Closed</span>
+                                    </Show>
+                                    <Show when={s._distance_km < Infinity}>
+                                      <span>· {s._distance_km.toFixed(1)} km away</span>
+                                    </Show>
+                                  </div>
+
+                                  {s.address && (
+                                    <div class="shop-card__address">
+                                      <span>📍 {s.address}</span>
+                                    </div>
+                                  )}
+
+                                  {s.reviews && s.reviews.length > 0 && (
+                                    <div class="shop-card__review">
+                                      "{s.reviews[0].text.slice(0, 140)}
+                                      {s.reviews[0].text.length > 140 ? "…" : ""}"
+                                      <span class="shop-card__review-author">
+                                        — {s.reviews[0].author_name} ({s.reviews[0].relative_time_description})
+                                      </span>
+                                    </div>
+                                  )}
+
+                                  {s.services && s.services.length > 0 && (
+                                    <div class="shop-card__services">
+                                      <For each={s.services.slice(0, 3)}>
+                                        {(srv) => <span class="tag tag--sm tag--neutral">{srv}</span>}
+                                      </For>
+                                    </div>
+                                  )}
+
+                                  <div class="shop-card__actions">
+                                    {s.phone && (
+                                      <a class="btn-shop" href={`tel:${s.phone.replace(/\s+/g, "")}`}>
+                                        📞 Call
+                                      </a>
+                                    )}
+                                    {s.website && (
+                                      <a class="btn-shop" href={s.website} rel="noreferrer" target="_blank">
+                                        Website ↗
+                                      </a>
+                                    )}
+                                    <a
+                                      class="btn-shop btn-shop--primary"
+                                      href={s.directions_url || s.maps_url || "#"}
+                                      rel="noreferrer"
+                                      target="_blank"
+                                    >
+                                      Directions ↗
+                                    </a>
+                                  </div>
                                 </div>
-                              </div>
-                            </a>
-                          )}
+                              </article>
+                            );
+                          }}
                         </For>
                       </div>
                     </Show>
@@ -376,11 +539,12 @@ export default function CarDetail() {
                   <For each={similar()}>
                     {(s) => {
                       const sDeal = getDealRating(s.car);
+                      const sImg = resolveCarImageUrl(s.car);
                       return (
                         <A class="feed-card" href={`/cars/${s.car.id}`}>
                           <div class="feed-card__image" style={{ "aspect-ratio": "16/10" }}>
-                            {s.car.image_url ? (
-                              <img alt="" loading="lazy" src={s.car.image_url} />
+                            {sImg ? (
+                              <img alt="" loading="lazy" src={sImg} />
                             ) : (
                               <div class="feed-card__img-placeholder">
                                 {s.car.make[0]}

@@ -1,5 +1,5 @@
 import { createMemo, createSignal, Show } from "solid-js";
-import { getAtomicProperties, getDealRating } from "~/core";
+import { getAtomicProperties, getDealRating, resolveCarImageUrl } from "~/core";
 import { fmt, scoreColor } from "~/core/format";
 import type { Car } from "~/core/types";
 import { useLocation } from "~/store/location";
@@ -22,11 +22,7 @@ export function ListingCard(props: Props) {
   const deal = createMemo(() => getDealRating(car()));
   const atomic = createMemo(() => getAtomicProperties(car()));
   const [imgError, setImgError] = createSignal(false);
-  const img = () =>
-    car().media?.find((m) => m.provenance === "advert" && m.status !== "blocked")?.media_url ??
-    car().media?.find((m) => m.status !== "blocked")?.media_url ??
-    car().image_url ??
-    null;
+  const img = () => resolveCarImageUrl(car());
   const { enabled: locActive } = useLocation();
 
   return (
@@ -50,16 +46,19 @@ export function ListingCard(props: Props) {
 
         <div class="listing-card__gradient" />
 
-        <span
-          class={`listing-card__availability listing-card__availability--${car().available_now ? "available" : "catalog"}`}
-        >
-          {car().available_now ? "Available to buy" : "Catalog"}
-        </span>
+        <div class="listing-card__badge-row">
+          <span class="listing-card__rank">#{props.rank}</span>
+          <span
+            class={`listing-card__availability listing-card__availability--${car().available_now ? "available" : "catalog"}`}
+          >
+            {car().available_now ? "Available to buy" : "Catalog"}
+          </span>
+        </div>
 
         <button
           aria-label={props.saved ? "Remove from garage" : "Save to garage"}
-          class="listing-card__save"
-          classList={{ "listing-card__save--saved": props.saved }}
+          class="listing-card__pick"
+          classList={{ "listing-card__pick--active": props.saved }}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -70,17 +69,18 @@ export function ListingCard(props: Props) {
           {props.saved ? "★" : "☆"}
         </button>
 
-        <span class="listing-card__rank">#{props.rank}</span>
-
         <div class="listing-card__body">
           <div class="listing-card__top">
             <h2 class="listing-card__title">
               {car().make} {car().model}
             </h2>
-            <span class="listing-card__trim">{car().trim ?? `${car().year} · ${fmt(car().mileage_km)} km`}</span>
+            <span class="listing-card__specs">
+              {car().trim ? `${car().trim} · ` : ""}
+              {car().year} · {fmt(car().mileage_km)} km
+            </span>
           </div>
 
-          <div class="listing-card__meta">
+          <div class="listing-card__price-row">
             <span class="listing-card__price">{fmt(car().price_czk)} Kč</span>
             <span class="listing-card__repair">~{fmt(car().avg_annual_repair_czk)} Kč/yr</span>
           </div>

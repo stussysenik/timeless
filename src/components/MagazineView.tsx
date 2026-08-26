@@ -1,5 +1,5 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
-import { getDealRating, marketBadge, nextUrgency } from "~/core";
+import { getDealRating, marketBadge, nextUrgency, resolveCarImageUrl } from "~/core";
 import { fmt } from "~/core/format";
 import type { Car } from "~/core/types";
 import { ScoreRing } from "./ScoreRing";
@@ -32,12 +32,7 @@ export function MagazineView(props: Props) {
 }
 
 function imgSrc(car: Car): string | null {
-  return (
-    car.media?.find((m) => m.provenance === "advert" && m.status !== "blocked")?.media_url ??
-    car.media?.find((m) => m.status !== "blocked")?.media_url ??
-    car.image_url ??
-    null
-  );
+  return resolveCarImageUrl(car);
 }
 
 function Cover(props: { car: Car }) {
@@ -136,7 +131,7 @@ function EditorialCard(props: { car: Car; rank: number }) {
         <div class="magazine__card-tags">
           <span class={`tag ${deal().badge_class}`}>{deal().label}</span>
           <span class={`badge ${badge().cls}`}>{badge().label}</span>
-          {urgency() && <span class={`tag ${urgency()!.cls}`}>Next: {urgency()!.part}</span>}
+          {urgency() && <span class={`tag ${urgency()?.cls}`}>Next: {urgency()?.part}</span>}
           <ScoreRing score={car().longevity_score} size="sm" />
         </div>
       </div>

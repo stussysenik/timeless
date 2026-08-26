@@ -1,5 +1,5 @@
 import { createMemo, createResource, createSignal, For, onMount, Show, Suspense } from "solid-js";
-import { findCar } from "~/core";
+import { findCar, resolveCarImageUrl } from "~/core";
 import { timeAgo } from "~/core/format";
 import type { Car } from "~/core/types";
 import carsCatalog from "~/data/cars.json";
@@ -48,9 +48,9 @@ export default function Activity() {
 
   const withCars = createMemo(() => {
     if (!mounted()) return [];
-    const all = (cars() && cars()!.length > 0 ? cars() : (carsCatalog as unknown as Car[])) ?? [];
+    const all = (cars() && cars()?.length ? cars() : (carsCatalog as unknown as Car[])) ?? [];
     return events()
-      .map((ev) => ({ ev, car: findCar(all, ev.carId) }))
+      .map((ev) => ({ ev, car: findCar(all ?? [], ev.carId) }))
       .filter((x): x is { ev: typeof x.ev; car: Car } => !!x.car);
   });
 
@@ -91,10 +91,7 @@ interface ItemProps {
 function ActivityItem(props: ItemProps) {
   const { event, car } = props;
   const [imgError, setImgError] = createSignal(false);
-  const img = () =>
-    car.media.find((m) => m.provenance === "advert" && m.status !== "blocked")?.media_url ??
-    car.media.find((m) => m.status !== "blocked")?.media_url ??
-    car.image_url;
+  const img = () => resolveCarImageUrl(car);
 
   const message = createMemo(() => {
     if (event.kind === "added") {

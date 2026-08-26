@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import type Database from "better-sqlite3";
-import type { Car, ListingMedia, MarketStat, RepairItem } from "../core/types";
+import type { Car, ListingMedia, RepairItem } from "../core/types";
+import { resolveDbPath, resolveDataFile } from "./db-path";
 
 // better-sqlite3 is a native CJS module. Vite's ESM module runner chokes on
 // its `module.exports` (undefined in ESM scope), so we load it via
@@ -10,14 +11,10 @@ import type { Car, ListingMedia, MarketStat, RepairItem } from "../core/types";
 // the CJS interop natively.
 const require = createRequire(import.meta.url);
 
-// All run modes (dev, build, prerender, `npm start`) launch with cwd = project
-// root, so anchor data paths there. A __dirname-relative path breaks Nitro's
-// prerender, which bundles this file deeper than the prod/dev server and would
-// resolve `data/` to a non-existent directory.
 const PROJECT_ROOT = resolve(process.cwd());
-const DB_PATH = resolve(PROJECT_ROOT, "data", "timeless.db");
-const SCHEMA_PATH = resolve(PROJECT_ROOT, "src", "data", "schema.sql");
-const SEED_PATH = resolve(PROJECT_ROOT, "src", "data", "cars.json");
+const DB_PATH = resolveDbPath();
+const SCHEMA_PATH = resolveDataFile("schema.sql");
+const SEED_PATH = resolveDataFile("cars.json");
 
 // ── Category map (mirrors Database.php seed_from_json) ──
 const CATEGORY_MAP: Record<string, RepairItem["category"]> = {
@@ -98,6 +95,12 @@ function getDb(): Database.Database {
   // Apply schema (CREATE IF NOT EXISTS) on every boot
   const schema = readFileSync(SCHEMA_PATH, "utf-8");
   _db.exec(schema);
+
+  // Synchronize local image assets from legacy .jpg to .svg
+  _db.exec("UPDATE cars SET image_url = REPLACE(image_url, '.jpg', '.svg') WHERE image_url LIKE '/assets/cars/%.jpg'");
+  _db.exec(
+    "UPDATE listing_media SET media_url = REPLACE(media_url, '.jpg', '.svg') WHERE media_url LIKE '/assets/cars/%.jpg'",
+  );
 
   // Seed first so migrateInventoryMetadata has cars to derive observations and
   // listing_media from. Running migrate first would find an empty catalog and
@@ -296,7 +299,7 @@ function crc32(str: string): number {
 function freshnessStatus(observedAt: string | null): "fresh" | "stale" | "expired" | "unknown" {
   if (!observedAt) return "unknown";
   const observed = new Date(observedAt).getTime();
-  if (isNaN(observed)) return "unknown";
+  if (Number.isNaN(observed)) return "unknown";
   const age = Math.max(0, Date.now() - observed);
   if (age <= 24 * 3600 * 1000) return "fresh";
   if (age <= 72 * 3600 * 1000) return "stale";

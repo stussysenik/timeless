@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!node_modules", "!.output", "!data/timeless.db*"]
+    "includes": ["**", "!node_modules", "!.output", "!data/timeless.db*", "!public/assets", "!.vercel"]
   },
   "formatter": {
     "enabled": true,

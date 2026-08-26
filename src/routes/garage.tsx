@@ -1,6 +1,6 @@
 import { createMemo, createResource, createSignal, For, onMount, Show, Suspense } from "solid-js";
 import { ScoreRing } from "~/components/ScoreRing";
-import { findCar } from "~/core";
+import { findCar, resolveCarImageUrl } from "~/core";
 import { fmt } from "~/core/format";
 import type { Car } from "~/core/types";
 import carsCatalog from "~/data/cars.json";
@@ -90,10 +90,7 @@ interface CardProps {
 function GarageCard(props: CardProps) {
   const { car, entry } = props;
   const [imgError, setImgError] = createSignal(false);
-  const img = () =>
-    car.media.find((m) => m.provenance === "advert" && m.status !== "blocked")?.media_url ??
-    car.media.find((m) => m.status !== "blocked")?.media_url ??
-    car.image_url;
+  const img = () => resolveCarImageUrl(car);
 
   const [editing, setEditing] = createSignal(false);
   const [rec, setRec] = createSignal(entry.verdict?.would_recommend ?? true);
